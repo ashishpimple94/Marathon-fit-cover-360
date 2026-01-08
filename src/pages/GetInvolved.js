@@ -1,20 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { FaUsers, FaHandshake, FaBuilding, FaRunning, FaHeart, FaUser, FaEnvelope, FaPhone, FaCalendarAlt, FaClock, FaUpload, FaBriefcase, FaGlobe, FaCheckCircle } from 'react-icons/fa';
+import { FaHandshake, FaBuilding, FaRunning, FaHeart, FaUser, FaEnvelope, FaPhone, FaBriefcase, FaCheckCircle, FaSpinner, FaMedal, FaCamera, FaUsers } from 'react-icons/fa';
 import ScrollSection from '../components/ScrollSection';
 import CustomSelect from '../components/CustomSelect';
-import { sendVolunteerEmail, sendBulkRegistrationEmail, sendSponsorshipEmail, sendPacerEmail } from '../services/emailService';
+import { sendVolunteerEmail, sendBulkRegistrationEmail, sendSponsorshipEmail } from '../services/emailService';
 
 const GetInvolved = () => {
-  const [activeTab, setActiveTab] = useState('volunteer');
+  const [activeTab, setActiveTab] = useState('sponsor');
   const [volunteerForm, setVolunteerForm] = useState({
     name: '',
     email: '',
     mobile: '',
-    profileImage: null,
     preferredArea: '',
-    availableDateStart: '',
-    availableDateEnd: '',
-    timeAvailability: '',
     whyVolunteer: ''
   });
   const [bulkForm, setBulkForm] = useState({
@@ -35,926 +31,1500 @@ const GetInvolved = () => {
     websiteUrl: '',
     companyInfo: ''
   });
+  const [pacerForm, setPacerForm] = useState({
+    name: '',
+    email: '',
+    mobile: '',
+    rolePreference: '',
+    runningExperience: ''
+  });
+  const [mediaForm, setMediaForm] = useState({
+    name: '',
+    email: '',
+    mobile: '',
+    mediaType: '',
+    organization: '',
+    equipment: '',
+    experience: ''
+  });
+  
   const [submitted, setSubmitted] = useState(false);
-  const [error, setError] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errors, setErrors] = useState({});
+  const [touched, setTouched] = useState({});
+  const [submitError, setSubmitError] = useState('');
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
 
+  // Enhanced involvement options
+  const involvementOptions = [
+    {
+      id: 'sponsor',
+      title: 'Join us as Sponsor',
+      desc: 'Partner with us for mutual growth',
+      icon: FaHandshake,
+      color: 'bg-green-500'
+    },
+    {
+      id: 'bulk',
+      title: 'Request for Bulk Registration',
+      desc: 'Register multiple participants at once',
+      icon: FaUsers,
+      color: 'bg-blue-500'
+    },
+    {
+      id: 'pacer',
+      title: 'Join us as Pacers',
+      desc: 'Help other runners achieve their goals',
+      icon: FaRunning,
+      color: 'bg-orange-500'
+    },
+    {
+      id: 'volunteer',
+      title: 'Join us as Volunteer',
+      desc: 'Support the event operations',
+      icon: FaHeart,
+      color: 'bg-red-500'
+    },
+    {
+      id: 'media',
+      title: 'Join us as Media Partner',
+      desc: 'Cover the event and share the experience',
+      icon: FaCamera,
+      color: 'bg-purple-500'
+    }
+  ];
+  // Form validation functions
+  const validateField = (formType, name, value) => {
+    switch (name) {
+      case 'name':
+      case 'contactPersonName':
+      case 'companyName':
+        return value.trim().length < 2 ? 'Name must be at least 2 characters' : '';
+      case 'email':
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return !emailRegex.test(value) ? 'Please enter a valid email address' : '';
+      case 'mobile':
+      case 'phone':
+        const phoneRegex = /^[\+]?[1-9][\d]{0,15}$/;
+        return !phoneRegex.test(value.replace(/\s/g, '')) ? 'Please enter a valid phone number' : '';
+      case 'numberOfParticipants':
+        return !value || isNaN(value) || parseInt(value) < 1 ? 'Please enter a valid number of participants' : '';
+      case 'preferredArea':
+      case 'sponsorshipLevel':
+      case 'rolePreference':
+      case 'mediaType':
+        return !value ? 'Please select an option' : '';
+      case 'whyVolunteer':
+      case 'runningExperience':
+      case 'experience':
+        return value.trim().length < 10 ? 'Please provide at least 10 characters' : '';
+      default:
+        return '';
+    }
+  };
+
+  const validateForm = (formType) => {
+    const newErrors = {};
+    let currentForm;
+    
+    switch (formType) {
+      case 'volunteer':
+        currentForm = volunteerForm;
+        break;
+      case 'bulk':
+        currentForm = bulkForm;
+        break;
+      case 'sponsor':
+        currentForm = sponsorForm;
+        break;
+      case 'pacer':
+        currentForm = pacerForm;
+        break;
+      case 'media':
+        currentForm = mediaForm;
+        break;
+      default:
+        return false;
+    }
+
+    Object.keys(currentForm).forEach(key => {
+      if (key !== 'additionalRequirements' && key !== 'websiteUrl' && key !== 'equipment' && key !== 'organization') {
+        const error = validateField(formType, key, currentForm[key]);
+        if (error) newErrors[key] = error;
+      }
+    });
+    
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleVolunteerChange = (e) => {
-    const { name, value, files } = e.target;
-    if (name === 'profileImage') {
-      setVolunteerForm({ ...volunteerForm, [name]: files[0] });
-    } else {
-      setVolunteerForm({ ...volunteerForm, [name]: value });
+    const { name, value } = e.target;
+    setVolunteerForm({ ...volunteerForm, [name]: value });
+    if (errors[name]) {
+      setErrors({ ...errors, [name]: '' });
+    }
+    if (touched[name]) {
+      const error = validateField('volunteer', name, value);
+      setErrors({ ...errors, [name]: error });
     }
   };
 
   const handleBulkChange = (e) => {
     const { name, value } = e.target;
     setBulkForm({ ...bulkForm, [name]: value });
+    if (errors[name]) {
+      setErrors({ ...errors, [name]: '' });
+    }
+    if (touched[name]) {
+      const error = validateField('bulk', name, value);
+      setErrors({ ...errors, [name]: error });
+    }
   };
 
-  const handleSponsorChange = (e) => {
+  const handlePacerChange = (e) => {
     const { name, value } = e.target;
-    setSponsorForm({ ...sponsorForm, [name]: value });
+    setPacerForm({ ...pacerForm, [name]: value });
+    if (errors[name]) {
+      setErrors({ ...errors, [name]: '' });
+    }
+    if (touched[name]) {
+      const error = validateField('pacer', name, value);
+      setErrors({ ...errors, [name]: error });
+    }
+  };
+
+  const handleMediaChange = (e) => {
+    const { name, value } = e.target;
+    setMediaForm({ ...mediaForm, [name]: value });
+    if (errors[name]) {
+      setErrors({ ...errors, [name]: '' });
+    }
+    if (touched[name]) {
+      const error = validateField('media', name, value);
+      setErrors({ ...errors, [name]: error });
+    }
+  };
+
+  const handleBlur = (e) => {
+    const name = e.target.name;
+    setTouched({ ...touched, [name]: true });
+    let error = '';
+    switch (activeTab) {
+      case 'volunteer':
+        error = validateField('volunteer', name, volunteerForm[name]);
+        break;
+      case 'bulk':
+        error = validateField('bulk', name, bulkForm[name]);
+        break;
+      case 'sponsor':
+        error = validateField('sponsor', name, sponsorForm[name]);
+        break;
+      case 'pacer':
+        error = validateField('pacer', name, pacerForm[name]);
+        break;
+      case 'media':
+        error = validateField('media', name, mediaForm[name]);
+        break;
+    }
+    setErrors({ ...errors, [name]: error });
   };
 
   const handleVolunteerSubmit = async (e) => {
     e.preventDefault();
-    console.log('Volunteer Form:', volunteerForm);
+    setSubmitError('');
     
-    // Send email
-    const emailResult = await sendVolunteerEmail(volunteerForm);
+    if (!validateForm('volunteer')) {
+      const allTouched = {};
+      Object.keys(volunteerForm).forEach(key => {
+        allTouched[key] = true;
+      });
+      setTouched(allTouched);
+      return;
+    }
+
+    setIsSubmitting(true);
     
-    if (emailResult.success) {
-      setSubmitted(true);
-      setTimeout(() => {
-        setSubmitted(false);
-        setVolunteerForm({
-          name: '',
-          email: '',
-          mobile: '',
-          profileImage: null,
-          preferredArea: '',
-          availableDateStart: '',
-          availableDateEnd: '',
-          timeAvailability: '',
-          whyVolunteer: ''
-        });
-      }, 3000);
-    } else {
-      // Still show success message even if email fails (for now)
-      setSubmitted(true);
-      setTimeout(() => {
-        setSubmitted(false);
-        setVolunteerForm({
-          name: '',
-          email: '',
-          mobile: '',
-          profileImage: null,
-          preferredArea: '',
-          availableDateStart: '',
-          availableDateEnd: '',
-          timeAvailability: '',
-          whyVolunteer: ''
-        });
-      }, 3000);
+    try {
+      const emailResult = await sendVolunteerEmail(volunteerForm);
+      
+      if (emailResult.success) {
+        setSubmitted(true);
+        setTimeout(() => {
+          setSubmitted(false);
+          setVolunteerForm({
+            name: '',
+            email: '',
+            mobile: '',
+            preferredArea: '',
+            whyVolunteer: ''
+          });
+          setTouched({});
+          setErrors({});
+        }, 4000);
+      } else {
+        setSubmitError(emailResult.error || 'Failed to submit application. Please try again.');
+      }
+    } catch (error) {
+      setSubmitError('Network error. Please check your connection and try again.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   const handleBulkSubmit = async (e) => {
     e.preventDefault();
-    console.log('Bulk Registration Form:', bulkForm);
+    setSubmitError('');
     
-    // Send email
-    const emailResult = await sendBulkRegistrationEmail(bulkForm);
+    if (!validateForm('bulk')) {
+      const allTouched = {};
+      Object.keys(bulkForm).forEach(key => {
+        allTouched[key] = true;
+      });
+      setTouched(allTouched);
+      return;
+    }
+
+    setIsSubmitting(true);
     
-    if (emailResult.success) {
-      setSubmitted(true);
-      setTimeout(() => {
-        setSubmitted(false);
-        setBulkForm({
-          contactPersonName: '',
-          designation: '',
-          mobile: '',
-          email: '',
-          numberOfParticipants: '',
-          organizationName: '',
-          additionalRequirements: ''
-        });
-      }, 3000);
-    } else {
-      setSubmitted(true);
-      setTimeout(() => {
-        setSubmitted(false);
-        setBulkForm({
-          contactPersonName: '',
-          designation: '',
-          mobile: '',
-          email: '',
-          numberOfParticipants: '',
-          organizationName: '',
-          additionalRequirements: ''
-        });
-      }, 3000);
+    try {
+      const emailResult = await sendBulkRegistrationEmail(bulkForm);
+      
+      if (emailResult.success) {
+        setSubmitted(true);
+        setTimeout(() => {
+          setSubmitted(false);
+          setBulkForm({
+            contactPersonName: '',
+            designation: '',
+            mobile: '',
+            email: '',
+            numberOfParticipants: '',
+            organizationName: '',
+            additionalRequirements: ''
+          });
+          setTouched({});
+          setErrors({});
+        }, 4000);
+      } else {
+        setSubmitError(emailResult.error || 'Failed to submit registration. Please try again.');
+      }
+    } catch (error) {
+      setSubmitError('Network error. Please check your connection and try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handlePacerSubmit = async (e) => {
+    e.preventDefault();
+    setSubmitError('');
+    
+    if (!validateForm('pacer')) {
+      const allTouched = {};
+      Object.keys(pacerForm).forEach(key => {
+        allTouched[key] = true;
+      });
+      setTouched(allTouched);
+      return;
+    }
+
+    setIsSubmitting(true);
+    
+    try {
+      const emailResult = await sendVolunteerEmail({...pacerForm, type: 'pacer'});
+      
+      if (emailResult.success) {
+        setSubmitted(true);
+        setTimeout(() => {
+          setSubmitted(false);
+          setPacerForm({
+            name: '',
+            email: '',
+            mobile: '',
+            rolePreference: '',
+            runningExperience: ''
+          });
+          setTouched({});
+          setErrors({});
+        }, 4000);
+      } else {
+        setSubmitError(emailResult.error || 'Failed to submit application. Please try again.');
+      }
+    } catch (error) {
+      setSubmitError('Network error. Please check your connection and try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleSponsorChange = (e) => {
+    const { name, value } = e.target;
+    setSponsorForm({ ...sponsorForm, [name]: value });
+    if (errors[name]) {
+      setErrors({ ...errors, [name]: '' });
+    }
+    if (touched[name]) {
+      const error = validateField('sponsor', name, value);
+      setErrors({ ...errors, [name]: error });
     }
   };
 
   const handleSponsorSubmit = async (e) => {
     e.preventDefault();
-    console.log('Sponsorship Form:', sponsorForm);
+    setSubmitError('');
     
-    // Send email
-    const emailResult = await sendSponsorshipEmail(sponsorForm);
+    if (!validateForm('sponsor')) {
+      const allTouched = {};
+      Object.keys(sponsorForm).forEach(key => {
+        allTouched[key] = true;
+      });
+      setTouched(allTouched);
+      return;
+    }
+
+    setIsSubmitting(true);
     
-    if (emailResult.success) {
-      setSubmitted(true);
-      setTimeout(() => {
-        setSubmitted(false);
-        setSponsorForm({
-          companyName: '',
-          contactPerson: '',
-          email: '',
-          phone: '',
-          sponsorshipLevel: '',
-          websiteUrl: '',
-          companyInfo: ''
-        });
-      }, 3000);
-    } else {
-      setSubmitted(true);
-      setTimeout(() => {
-        setSubmitted(false);
-        setSponsorForm({
-          companyName: '',
-          contactPerson: '',
-          email: '',
-          phone: '',
-          sponsorshipLevel: '',
-          websiteUrl: '',
-          companyInfo: ''
-        });
-      }, 3000);
+    try {
+      const emailResult = await sendSponsorshipEmail(sponsorForm);
+      
+      if (emailResult.success) {
+        setSubmitted(true);
+        setTimeout(() => {
+          setSubmitted(false);
+          setSponsorForm({
+            companyName: '',
+            contactPerson: '',
+            email: '',
+            phone: '',
+            sponsorshipLevel: '',
+            websiteUrl: '',
+            companyInfo: ''
+          });
+          setTouched({});
+          setErrors({});
+        }, 4000);
+      } else {
+        setSubmitError(emailResult.error || 'Failed to submit sponsorship inquiry. Please try again.');
+      }
+    } catch (error) {
+      setSubmitError('Network error. Please check your connection and try again.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
-  const involvementOptions = [
-    { id: 'sponsor', title: 'Join us as Sponsor', icon: FaHandshake, desc: 'Partner with us for mutual growth' },
-    { id: 'bulk', title: 'Bulk Registration', icon: FaBuilding, desc: 'Request for Bulk Registration and corporate' },
-    { id: 'pacer', title: 'Join us as Pacers & Ambassador', icon: FaRunning, desc: 'Lead and inspire fellow runners' },
-    { id: 'volunteer', title: 'Join us as Volunteers', icon: FaHeart, desc: 'Make a difference in the running community' }
-  ];
+  const handleMediaSubmit = async (e) => {
+    e.preventDefault();
+    setSubmitError('');
+    
+    if (!validateForm('media')) {
+      const allTouched = {};
+      Object.keys(mediaForm).forEach(key => {
+        allTouched[key] = true;
+      });
+      setTouched(allTouched);
+      return;
+    }
 
+    setIsSubmitting(true);
+    
+    try {
+      const emailResult = await sendVolunteerEmail({...mediaForm, type: 'media'});
+      
+      if (emailResult.success) {
+        setSubmitted(true);
+        setTimeout(() => {
+          setSubmitted(false);
+          setMediaForm({
+            name: '',
+            email: '',
+            mobile: '',
+            mediaType: '',
+            organization: '',
+            equipment: '',
+            experience: ''
+          });
+          setTouched({});
+          setErrors({});
+        }, 4000);
+      } else {
+        setSubmitError(emailResult.error || 'Failed to submit application. Please try again.');
+      }
+    } catch (error) {
+      setSubmitError('Network error. Please check your connection and try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
   return (
     <div className="bg-gradient-to-br from-primary-50 via-white to-primary-100 min-h-screen">
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-br from-primary-600 via-primary-500 to-primary-700 py-20 md:py-28 lg:py-32 overflow-hidden">
+      <section className="relative bg-gradient-to-br from-primary-600 via-primary-500 to-primary-700 py-12 md:py-16 lg:py-20 overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-primary-900/20 via-transparent to-primary-800/20"></div>
-        <div 
-          className="absolute inset-0 opacity-30"
-          style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`
-          }}
-        ></div>
+        
+        {/* Logo - Top Right Corner */}
+        <div className="absolute top-8 right-8 z-30">
+          <img 
+            src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQLF3vggjhuOZmFas0Banc5S-e7a5X2UCz02w&s" 
+            alt="Sponsor Logo" 
+            className="h-20 md:h-24 lg:h-28 w-auto drop-shadow-xl bg-white/90 rounded-lg p-2 border border-white/30"
+          />
+        </div>
+        
         <div className="container mx-auto px-4 text-center relative z-10">
           <ScrollSection direction="zoom" delay={0}>
-            <h1 className="text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-black text-white mb-6 animate-slide-up drop-shadow-2xl tracking-tight">
-              <span className="inline-block luxury-text">Get Involved</span>
+            {/* Logo Section */}
+            <div className="mb-8 flex justify-center">
+              <div className="relative">
+                <img 
+                  src="/marathon-logo-new.png" 
+                  alt="Marathon Logo" 
+                  className="h-24 md:h-32 lg:h-40 w-auto mx-auto animate-float drop-shadow-2xl"
+                />
+                <div className="absolute inset-0 bg-white/20 rounded-full blur-xl animate-pulse-glow"></div>
+              </div>
+            </div>
+            
+            <h1 className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-black text-white mb-4 animate-slide-up drop-shadow-2xl tracking-tight">
+              <div className="flex flex-col items-center">
+                <span className="inline-block luxury-text">Get Involved</span>
+                <span className="text-lg md:text-xl lg:text-2xl xl:text-3xl font-bold mt-2 drop-shadow-lg" style={{ fontFamily: 'serif' }}>सहभागी व्हा</span>
+              </div>
             </h1>
-            <div className="w-32 md:w-40 lg:w-48 h-1 md:h-1.5 bg-gradient-to-r from-transparent via-white/80 to-transparent mx-auto mb-6"></div>
-            <p className="text-xl md:text-2xl lg:text-3xl text-white/95 mb-8 max-w-3xl mx-auto leading-relaxed font-semibold drop-shadow-lg">
-              Be part of something extraordinary. Join us in making the marathon experience unforgettable.
+            <div className="w-24 md:w-32 lg:w-36 h-1 md:h-1.5 bg-gradient-to-r from-transparent via-white/80 to-transparent mx-auto mb-4"></div>
+            <p className="text-lg md:text-xl lg:text-2xl text-white/95 mb-6 max-w-3xl mx-auto leading-relaxed font-semibold drop-shadow-lg">
+              <span className="block mb-2">Be part of something extraordinary. Join us in making the marathon experience unforgettable.</span>
+              <span className="block text-base md:text-lg lg:text-xl text-white/90 font-medium" style={{ fontFamily: 'serif' }}>काहीतरी विशेष गोष्टीचा भाग व्हा. मॅरेथॉन अनुभव अविस्मरणीय बनवण्यात आमच्यासोबत सामील व्हा.</span>
             </p>
           </ScrollSection>
         </div>
       </section>
 
-      {/* Involvement Options */}
-      <section className="container mx-auto px-4 py-16 md:py-24">
-        <ScrollSection direction="up" delay={0}>
-          <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-black text-gray-900 mb-4 luxury-text">
-              How You Can Get Involved
-            </h2>
-            <div className="w-24 h-1 bg-gradient-to-r from-primary-600 to-primary-400 mx-auto mb-6"></div>
-          </div>
-        </ScrollSection>
+      {/* Main Content - Side by Side Layout like in image */}
+      <section className="container mx-auto px-4 py-12 md:py-16">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col lg:flex-row gap-8">
+            
+            {/* Left Side - Options List (Fixed Width like in image) */}
+            <div className="lg:w-96 flex-shrink-0">
+              <div className="space-y-4">
+                {involvementOptions.map((option, index) => {
+                  const Icon = option.icon;
+                  return (
+                    <button
+                      key={option.id}
+                      onClick={() => {
+                        setActiveTab(option.id);
+                        setSubmitted(false);
+                        setErrors({});
+                        setTouched({});
+                        setSubmitError('');
+                      }}
+                      className={`group w-full p-5 border-2 rounded-2xl text-left transition-all duration-500 transform hover:scale-105 ${
+                        activeTab === option.id
+                          ? 'border-green-400 bg-gradient-to-r from-green-50 to-emerald-50 shadow-2xl scale-105'
+                          : 'border-gray-200 hover:border-green-300 hover:bg-gradient-to-r hover:from-gray-50 hover:to-green-50 hover:shadow-lg'
+                      }`}
+                    >
+                      <div className="flex items-center">
+                        <div className={`w-14 h-14 rounded-xl flex items-center justify-center mr-4 transition-all duration-300 ${
+                          activeTab === option.id 
+                            ? 'bg-gradient-to-br from-green-500 to-emerald-600 shadow-lg' 
+                            : 'bg-gradient-to-br from-gray-400 to-gray-500 group-hover:from-green-400 group-hover:to-emerald-500'
+                        }`}>
+                          <Icon className="w-7 h-7 text-white" />
+                        </div>
+                        <div className="flex-1">
+                          <h4 className={`text-lg font-bold mb-2 transition-colors duration-300 ${
+                            activeTab === option.id ? 'text-green-700' : 'text-gray-900 group-hover:text-green-700'
+                          }`}>
+                            {option.title}
+                          </h4>
+                          <p className="text-sm text-gray-600 leading-relaxed">
+                            {option.desc}
+                          </p>
+                        </div>
+                        <div className={`ml-3 transition-all duration-300 ${
+                          activeTab === option.id ? 'opacity-100 scale-100' : 'opacity-0 scale-75'
+                        }`}>
+                          <FaCheckCircle className="w-6 h-6 text-green-500" />
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8 mb-16">
-          {involvementOptions.map((option, index) => {
-            const Icon = option.icon;
-            return (
-              <ScrollSection key={option.id} direction="up" delay={index * 100}>
-                <button
-                  onClick={() => setActiveTab(option.id)}
-                  className={`group relative luxury-glass p-6 border-2 shadow-xl luxury-hover transform transition-all duration-700 hover:shadow-[0_20px_50px_rgba(14,165,233,0.2)] hover:-translate-y-2 text-left w-full ${
-                    activeTab === option.id
-                      ? 'border-primary-500 bg-primary-50/50'
-                      : 'border-white/30'
-                  }`}
-                >
-                  <div className="flex items-center mb-4">
-                    <div className={`w-12 h-12 rounded-none flex items-center justify-center mr-4 shadow-lg transform group-hover:scale-110 group-hover:rotate-3 transition-all duration-500 ${
-                      activeTab === option.id
-                        ? 'bg-gradient-to-br from-primary-600 to-primary-700'
-                        : 'bg-gradient-to-br from-primary-500 to-primary-600'
-                    }`}>
-                      <Icon className="w-6 h-6 text-white" />
-                    </div>
-                    <h3 className={`text-lg md:text-xl font-black ${
-                      activeTab === option.id ? 'text-primary-700' : 'text-gray-900'
-                    }`}>
-                      {option.title}
-                    </h3>
+              {/* Enhanced Help Section */}
+              <div className="mt-8 p-6 bg-gradient-to-br from-blue-50 to-indigo-50 border-2 border-blue-200 rounded-2xl shadow-lg relative">
+                {/* Logo in help section */}
+                <div className="absolute top-2 right-2 opacity-20">
+                  <img 
+                    src="/marathon-logo-new.png" 
+                    alt="Marathon Logo" 
+                    className="h-8 w-auto"
+                  />
+                </div>
+                
+                <h4 className="text-lg font-bold text-gray-900 mb-4 flex items-center">
+                  <span className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center mr-3">
+                    <span className="text-white text-sm">💬</span>
+                  </span>
+                  Need Help?
+                </h4>
+                <div className="space-y-3">
+                  <a 
+                    href="mailto:shubham@fitcover360.com" 
+                    className="flex items-center gap-3 text-blue-600 hover:text-blue-700 font-medium transition-colors duration-300 hover:bg-blue-100 p-2 rounded-lg"
+                  >
+                    <FaEnvelope className="w-4 h-4" />
+                    <span>shubham@fitcover360.com</span>
+                  </a>
+                  <a 
+                    href="https://wa.me/919284088936" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-3 text-green-600 hover:text-green-700 font-medium transition-colors duration-300 hover:bg-green-100 p-2 rounded-lg"
+                  >
+                    <span className="text-lg">📱</span>
+                    <span>WhatsApp Support</span>
+                  </a>
+                  <div className="flex items-center gap-3 text-gray-600 p-2">
+                    <span className="text-lg">⏰</span>
+                    <span className="text-sm">Available 9 AM - 6 PM</span>
                   </div>
-                  <p className="text-gray-600 font-semibold text-sm">
-                    {option.desc}
-                  </p>
-                </button>
-              </ScrollSection>
-            );
-          })}
-        </div>
-
-        {/* Forms Section */}
-        <div className="max-w-4xl mx-auto">
-          {/* Volunteer Registration Form */}
-          {activeTab === 'volunteer' && (
-            <ScrollSection direction="zoom" delay={0}>
-              <div className="luxury-glass p-8 md:p-10 border-2 border-white/30 shadow-2xl">
-                <div className="mb-8">
-                  <h2 className="text-3xl md:text-4xl font-black text-gray-900 mb-4 luxury-text flex items-center">
-                    <FaHeart className="w-8 h-8 mr-4 text-primary-600" />
-                    Volunteer Registration
-                  </h2>
-                  <p className="text-gray-600 text-lg font-semibold">
-                    Join our amazing team of volunteers and make a difference!
-                  </p>
                 </div>
+              </div>
+            </div>
 
-                {submitted ? (
-                  <ScrollSection direction="zoom" delay={0}>
-                    <div className="p-8 bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-300 rounded-none shadow-2xl animate-luxury-entrance">
-                      <div className="flex items-center">
-                        <div className="flex-shrink-0 w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-600 rounded-none flex items-center justify-center mr-6 shadow-lg animate-luxury-pulse">
-                          <FaCheckCircle className="w-8 h-8 text-white" />
-                        </div>
-                        <div>
-                          <p className="text-green-800 font-black text-xl mb-1">
-                            Thank you!
-                          </p>
-                          <p className="text-green-700 font-semibold text-lg">
-                            Your volunteer registration has been submitted successfully.
-                          </p>
-                        </div>
+            {/* Right Side - Enhanced Application Form */}
+            <div className="flex-1">
+              <div className="bg-white border-2 border-gray-200 rounded-2xl p-8 shadow-2xl relative overflow-hidden">
+                {/* Background Pattern */}
+                <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-green-100 to-emerald-100 rounded-full -translate-y-16 translate-x-16 opacity-50"></div>
+                <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-blue-100 to-indigo-100 rounded-full translate-y-12 -translate-x-12 opacity-50"></div>
+                
+                {/* Logo Watermark */}
+                <div className="absolute top-4 right-4 opacity-10">
+                  <img 
+                    src="/marathon-logo-new.png" 
+                    alt="Marathon Logo" 
+                    className="h-16 w-auto"
+                  />
+                </div>
+                
+                <div className="relative z-10">
+                  <div className="mb-8">
+                    <div className="flex items-center mb-4">
+                      <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center mr-4 shadow-lg">
+                        <img 
+                          src="/marathon-logo-new.png" 
+                          alt="Marathon Logo" 
+                          className="h-8 w-auto filter brightness-0 invert"
+                        />
+                      </div>
+                      <div>
+                        <h3 className="text-2xl font-bold text-gray-900">
+                          Application Form
+                        </h3>
+                        <p className="text-gray-600">
+                          Please fill out the required information
+                        </p>
                       </div>
                     </div>
-                  </ScrollSection>
-                ) : (
-                  <form onSubmit={handleVolunteerSubmit} className="space-y-6">
-                    <div className="group">
-                      <label htmlFor="name" className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wider">
-                        <FaUser className="inline-block w-4 h-4 mr-2 text-primary-600" />
-                        Name *
-                      </label>
-                      <input
-                        type="text"
-                        id="name"
-                        name="name"
-                        required
-                        value={volunteerForm.name}
-                        onChange={handleVolunteerChange}
-                        className="w-full px-5 py-4 border-2 border-gray-300 rounded-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all duration-300 bg-white/80 backdrop-blur-sm font-semibold group-hover:border-primary-400"
-                        placeholder="Full Name"
-                      />
+                    
+                    {/* Progress Indicator */}
+                    <div className="flex items-center gap-2 mb-4">
+                      <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+                        <div className="h-full bg-gradient-to-r from-green-500 to-emerald-600 rounded-full transition-all duration-500 w-1/4"></div>
+                      </div>
+                      <span className="text-sm text-gray-500 font-medium">Step 1 of 1</span>
                     </div>
-
-                    <div className="group">
-                      <label htmlFor="email" className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wider">
-                        <FaEnvelope className="inline-block w-4 h-4 mr-2 text-primary-600" />
-                        Email Address *
-                      </label>
-                      <input
-                        type="email"
-                        id="email"
-                        name="email"
-                        required
-                        value={volunteerForm.email}
-                        onChange={handleVolunteerChange}
-                        className="w-full px-5 py-4 border-2 border-gray-300 rounded-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all duration-300 bg-white/80 backdrop-blur-sm font-semibold group-hover:border-primary-400"
-                        placeholder="Email Address"
-                      />
+                  </div>
+                {/* Enhanced Sponsor Form */}
+                {activeTab === 'sponsor' && (
+                  <div className="animate-fadeIn">
+                    <div className="flex items-center mb-6">
+                      <FaHandshake className="w-8 h-8 text-green-600 mr-3" />
+                      <div>
+                        <h4 className="text-2xl font-bold text-gray-900">Sponsorship Inquiry</h4>
+                        <p className="text-gray-600">Partner with us for mutual growth and brand visibility</p>
+                      </div>
                     </div>
+                    
+                    {submitted ? (
+                      <div className="p-6 bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-300 rounded-2xl shadow-lg animate-bounce">
+                        <div className="flex items-center">
+                          <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center mr-4">
+                            <FaCheckCircle className="w-6 h-6 text-white" />
+                          </div>
+                          <div>
+                            <p className="text-green-800 font-bold text-xl mb-1">Thank you! 🎉</p>
+                            <p className="text-green-700 text-lg">Your sponsorship inquiry has been submitted successfully.</p>
+                            <p className="text-green-600 text-sm mt-2">We'll get back to you within 24 hours.</p>
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <form onSubmit={handleSponsorSubmit} className="space-y-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          <div className="group">
+                            <label className="block text-sm font-bold text-gray-700 mb-2 flex items-center">
+                              <FaBuilding className="w-4 h-4 mr-2 text-green-600" />
+                              Company Name *
+                            </label>
+                            <input
+                              type="text"
+                              name="companyName"
+                              required
+                              value={sponsorForm.companyName}
+                              onChange={handleSponsorChange}
+                              onBlur={handleBlur}
+                              className="w-full px-4 py-4 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base transition-all duration-300 group-hover:border-green-400 bg-gradient-to-r from-white to-gray-50"
+                              placeholder="Enter your company name"
+                            />
+                            {errors.companyName && touched.companyName && (
+                              <p className="text-red-500 text-sm mt-2 flex items-center">
+                                <span className="mr-1">⚠️</span>
+                                {errors.companyName}
+                              </p>
+                            )}
+                          </div>
 
-                    <div className="group">
-                      <label htmlFor="mobile" className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wider">
-                        <FaPhone className="inline-block w-4 h-4 mr-2 text-primary-600" />
-                        Mobile Number *
-                      </label>
-                      <input
-                        type="tel"
-                        id="mobile"
-                        name="mobile"
-                        required
-                        value={volunteerForm.mobile}
-                        onChange={handleVolunteerChange}
-                        className="w-full px-5 py-4 border-2 border-gray-300 rounded-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all duration-300 bg-white/80 backdrop-blur-sm font-semibold group-hover:border-primary-400"
-                        placeholder="Mobile Number"
-                      />
-                    </div>
+                          <div className="group">
+                            <label className="block text-sm font-bold text-gray-700 mb-2 flex items-center">
+                              <FaUser className="w-4 h-4 mr-2 text-green-600" />
+                              Contact Person *
+                            </label>
+                            <input
+                              type="text"
+                              name="contactPerson"
+                              required
+                              value={sponsorForm.contactPerson}
+                              onChange={handleSponsorChange}
+                              onBlur={handleBlur}
+                              className="w-full px-4 py-4 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base transition-all duration-300 group-hover:border-green-400 bg-gradient-to-r from-white to-gray-50"
+                              placeholder="Enter contact person name"
+                            />
+                            {errors.contactPerson && touched.contactPerson && (
+                              <p className="text-red-500 text-sm mt-2 flex items-center">
+                                <span className="mr-1">⚠️</span>
+                                {errors.contactPerson}
+                              </p>
+                            )}
+                          </div>
+                        </div>
 
-                    <div className="group">
-                      <label htmlFor="profileImage" className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wider">
-                        <FaUpload className="inline-block w-4 h-4 mr-2 text-primary-600" />
-                        Profile Image
-                      </label>
-                      <div className="relative">
-                        <input
-                          type="file"
-                          id="profileImage"
-                          name="profileImage"
-                          accept="image/jpeg,image/png,image/webp"
-                          onChange={handleVolunteerChange}
-                          className="hidden"
-                        />
-                        <label
-                          htmlFor="profileImage"
-                          className="flex items-center justify-center w-full px-5 py-4 border-2 border-gray-300 rounded-none cursor-pointer bg-white/80 backdrop-blur-sm font-semibold hover:border-primary-400 transition-all duration-300"
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          <div className="group">
+                            <label className="block text-sm font-bold text-gray-700 mb-2 flex items-center">
+                              <FaEnvelope className="w-4 h-4 mr-2 text-green-600" />
+                              Email Address *
+                            </label>
+                            <input
+                              type="email"
+                              name="email"
+                              required
+                              value={sponsorForm.email}
+                              onChange={handleSponsorChange}
+                              onBlur={handleBlur}
+                              className="w-full px-4 py-4 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base transition-all duration-300 group-hover:border-green-400 bg-gradient-to-r from-white to-gray-50"
+                              placeholder="Enter email address"
+                            />
+                            {errors.email && touched.email && (
+                              <p className="text-red-500 text-sm mt-2 flex items-center">
+                                <span className="mr-1">⚠️</span>
+                                {errors.email}
+                              </p>
+                            )}
+                          </div>
+
+                          <div className="group">
+                            <label className="block text-sm font-bold text-gray-700 mb-2 flex items-center">
+                              <FaPhone className="w-4 h-4 mr-2 text-green-600" />
+                              Phone Number *
+                            </label>
+                            <input
+                              type="tel"
+                              name="phone"
+                              required
+                              value={sponsorForm.phone}
+                              onChange={handleSponsorChange}
+                              onBlur={handleBlur}
+                              className="w-full px-4 py-4 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base transition-all duration-300 group-hover:border-green-400 bg-gradient-to-r from-white to-gray-50"
+                              placeholder="Enter phone number"
+                            />
+                            {errors.phone && touched.phone && (
+                              <p className="text-red-500 text-sm mt-2 flex items-center">
+                                <span className="mr-1">⚠️</span>
+                                {errors.phone}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="group">
+                          <label className="block text-sm font-bold text-gray-700 mb-2 flex items-center">
+                            <FaMedal className="w-4 h-4 mr-2 text-green-600" />
+                            Sponsorship Level *
+                          </label>
+                          <div className="relative">
+                            <CustomSelect
+                              name="sponsorshipLevel"
+                              value={sponsorForm.sponsorshipLevel}
+                              onChange={handleSponsorChange}
+                              options={[
+                                { value: 'platinum', label: '💎 Platinum Sponsor - Premium Partnership' },
+                                { value: 'gold', label: '🥇 Gold Sponsor - Major Partnership' },
+                                { value: 'silver', label: '🥈 Silver Sponsor - Standard Partnership' },
+                                { value: 'bronze', label: '🥉 Bronze Sponsor - Supporting Partnership' },
+                                { value: 'associate', label: '🤝 Associate Sponsor - Community Partnership' }
+                              ]}
+                              placeholder="Select your preferred sponsorship level"
+                              required
+                            />
+                          </div>
+                          {errors.sponsorshipLevel && touched.sponsorshipLevel && (
+                            <p className="text-red-500 text-sm mt-2 flex items-center">
+                              <span className="mr-1">⚠️</span>
+                              {errors.sponsorshipLevel}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="group">
+                          <label className="block text-sm font-bold text-gray-700 mb-2 flex items-center">
+                            <span className="w-4 h-4 mr-2 text-green-600">🌐</span>
+                            Website URL
+                          </label>
+                          <input
+                            type="url"
+                            name="websiteUrl"
+                            value={sponsorForm.websiteUrl}
+                            onChange={handleSponsorChange}
+                            className="w-full px-4 py-4 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base transition-all duration-300 group-hover:border-green-400 bg-gradient-to-r from-white to-gray-50"
+                            placeholder="https://www.yourcompany.com"
+                          />
+                        </div>
+
+                        <div className="group">
+                          <label className="block text-sm font-bold text-gray-700 mb-2 flex items-center">
+                            <span className="w-4 h-4 mr-2 text-green-600">📝</span>
+                            Tell us about your company and sponsorship goals
+                          </label>
+                          <textarea
+                            name="companyInfo"
+                            rows="5"
+                            value={sponsorForm.companyInfo}
+                            onChange={handleSponsorChange}
+                            className="w-full px-4 py-4 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base resize-none transition-all duration-300 group-hover:border-green-400 bg-gradient-to-r from-white to-gray-50"
+                            placeholder="Tell us about your company, your target audience, and what you hope to achieve through this sponsorship partnership..."
+                          ></textarea>
+                        </div>
+
+                        {submitError && (
+                          <div className="p-4 bg-red-50 border-2 border-red-300 rounded-xl text-red-700 flex items-center animate-shake">
+                            <span className="text-xl mr-3">❌</span>
+                            <div>
+                              <p className="font-bold">Submission Error</p>
+                              <p className="text-sm">{submitError}</p>
+                            </div>
+                          </div>
+                        )}
+
+                        <button
+                          type="submit"
+                          disabled={isSubmitting}
+                          className="w-full bg-gradient-to-r from-green-600 via-emerald-600 to-green-700 text-white px-8 py-5 rounded-xl font-bold text-lg hover:shadow-2xl transform hover:scale-105 transition-all duration-500 flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed relative overflow-hidden group"
                         >
-                          <FaUpload className="w-5 h-5 mr-3 text-primary-600" />
-                          <span className="text-gray-700">
-                            {volunteerForm.profileImage ? volunteerForm.profileImage.name : 'No file chosen'}
-                          </span>
-                        </label>
-                      </div>
-                      <p className="text-sm text-gray-500 mt-2 font-medium">
-                        Upload a clear profile photo (JPEG, PNG, WebP - Max 5MB)
-                      </p>
-                    </div>
+                          <div className="absolute inset-0 bg-gradient-to-r from-green-700 via-emerald-700 to-green-800 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></div>
+                          <div className="relative z-10 flex items-center gap-3">
+                            {isSubmitting ? (
+                              <>
+                                <FaSpinner className="w-5 h-5 animate-spin" />
+                                <span>Submitting Your Inquiry...</span>
+                              </>
+                            ) : (
+                              <>
+                                <FaHandshake className="w-5 h-5" />
+                                <span>Submit Sponsorship Inquiry</span>
+                                <span className="text-sm opacity-75">→</span>
+                              </>
+                            )}
+                          </div>
+                        </button>
 
-                    <div className="group relative">
-                      <label htmlFor="preferredArea" className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wider">
-                        Preferred Area *
-                      </label>
-                      <CustomSelect
-                        id="preferredArea"
-                        name="preferredArea"
-                        required
-                        value={volunteerForm.preferredArea}
-                        onChange={handleVolunteerChange}
-                        placeholder="Select..."
-                        options={[
-                          { value: 'registration', label: 'Registration' },
-                          { value: 'water-station', label: 'Water Station' },
-                          { value: 'medical', label: 'Medical Support' },
-                          { value: 'route-marshalling', label: 'Route Marshalling' },
-                          { value: 'finish-line', label: 'Finish Line' },
-                          { value: 'media', label: 'Media & Photography' },
-                          { value: 'other', label: 'Other' }
-                        ]}
-                        className="group-hover:border-primary-400"
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div className="group">
-                        <label htmlFor="availableDateStart" className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wider">
-                          <FaCalendarAlt className="inline-block w-4 h-4 mr-2 text-primary-600" />
-                          Available Date Start *
-                        </label>
-                        <input
-                          type="date"
-                          id="availableDateStart"
-                          name="availableDateStart"
-                          required
-                          value={volunteerForm.availableDateStart}
-                          onChange={handleVolunteerChange}
-                          className="w-full px-5 py-4 border-2 border-gray-300 rounded-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all duration-300 bg-white/80 backdrop-blur-sm font-semibold group-hover:border-primary-400"
-                        />
-                      </div>
-
-                      <div className="group">
-                        <label htmlFor="availableDateEnd" className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wider">
-                          <FaCalendarAlt className="inline-block w-4 h-4 mr-2 text-primary-600" />
-                          Available Date End *
-                        </label>
-                        <input
-                          type="date"
-                          id="availableDateEnd"
-                          name="availableDateEnd"
-                          required
-                          value={volunteerForm.availableDateEnd}
-                          onChange={handleVolunteerChange}
-                          className="w-full px-5 py-4 border-2 border-gray-300 rounded-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all duration-300 bg-white/80 backdrop-blur-sm font-semibold group-hover:border-primary-400"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="group relative">
-                      <label htmlFor="timeAvailability" className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wider">
-                        <FaClock className="inline-block w-4 h-4 mr-2 text-primary-600" />
-                        Time Availability *
-                      </label>
-                      <CustomSelect
-                        id="timeAvailability"
-                        name="timeAvailability"
-                        required
-                        value={volunteerForm.timeAvailability}
-                        onChange={handleVolunteerChange}
-                        placeholder="Select..."
-                        options={[
-                          { value: 'early-morning', label: 'Early Morning (5 AM - 9 AM)' },
-                          { value: 'morning', label: 'Morning (9 AM - 12 PM)' },
-                          { value: 'afternoon', label: 'Afternoon (12 PM - 5 PM)' },
-                          { value: 'evening', label: 'Evening (5 PM - 9 PM)' },
-                          { value: 'full-day', label: 'Full Day' }
-                        ]}
-                        className="group-hover:border-primary-400"
-                      />
-                    </div>
-
-                    <div className="group">
-                      <label htmlFor="whyVolunteer" className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wider">
-                        Why do you want to volunteer? *
-                      </label>
-                      <textarea
-                        id="whyVolunteer"
-                        name="whyVolunteer"
-                        required
-                        rows="4"
-                        value={volunteerForm.whyVolunteer}
-                        onChange={handleVolunteerChange}
-                        className="w-full px-5 py-4 border-2 border-gray-300 rounded-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all duration-300 bg-white/80 backdrop-blur-sm font-semibold group-hover:border-primary-400 resize-none"
-                        placeholder="Tell us why you want to volunteer..."
-                      ></textarea>
-                    </div>
-
-                    <button
-                      type="submit"
-                      className="w-full group relative bg-gradient-to-r from-primary-600 via-primary-500 to-primary-600 text-white px-8 py-5 rounded-none font-black text-lg uppercase tracking-wider hover:from-primary-700 hover:via-primary-600 hover:to-primary-700 transition-all duration-500 ease-out shadow-2xl hover:shadow-[0_20px_50px_rgba(14,165,233,0.4)] transform hover:-translate-y-2 hover:scale-105 flex items-center justify-center gap-3 border-2 border-white/20 luxury-hover animate-luxury-glow"
-                    >
-                      <span className="relative z-10 animate-luxury-shimmer">Register as Volunteer</span>
-                      <FaHeart className="relative z-10 transform group-hover:scale-110 transition-transform duration-500 ease-out" />
-                    </button>
-                  </form>
-                )}
-              </div>
-            </ScrollSection>
-          )}
-
-          {/* Bulk Registration Form */}
-          {activeTab === 'bulk' && (
-            <ScrollSection direction="zoom" delay={0}>
-              <div className="luxury-glass p-8 md:p-10 border-2 border-white/30 shadow-2xl">
-                <div className="mb-8">
-                  <h2 className="text-3xl md:text-4xl font-black text-gray-900 mb-4 luxury-text flex items-center">
-                    <FaBuilding className="w-8 h-8 mr-4 text-primary-600" />
-                    Bulk Registration Request
-                  </h2>
-                  <p className="text-gray-600 text-lg font-semibold">
-                    Register multiple participants from your organization.
-                  </p>
-                </div>
-
-                {submitted ? (
-                  <ScrollSection direction="zoom" delay={0}>
-                    <div className="p-8 bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-300 rounded-none shadow-2xl animate-luxury-entrance">
-                      <div className="flex items-center">
-                        <div className="flex-shrink-0 w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-600 rounded-none flex items-center justify-center mr-6 shadow-lg animate-luxury-pulse">
-                          <FaCheckCircle className="w-8 h-8 text-white" />
+                        <div className="text-center text-sm text-gray-500 mt-4">
+                          <p>🔒 Your information is secure and will only be used to process your sponsorship inquiry.</p>
                         </div>
+                      </form>
+                    )}
+                  </div>
+                )}
+
+                {/* Bulk Registration Form */}
+                {activeTab === 'bulk' && (
+                  <div>
+                    <h4 className="text-xl font-bold text-gray-900 mb-6">Bulk Registration Request</h4>
+                    
+                    {submitted ? (
+                      <div className="p-4 bg-green-50 border border-green-300 rounded-lg">
+                        <div className="flex items-center">
+                          <FaCheckCircle className="w-6 h-6 text-green-600 mr-3" />
+                          <div>
+                            <p className="text-green-800 font-bold text-lg">Thank you!</p>
+                            <p className="text-green-700">Your bulk registration request has been submitted successfully.</p>
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <form onSubmit={handleBulkSubmit} className="space-y-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          <div>
+                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                              Contact Person Name *
+                            </label>
+                            <input
+                              type="text"
+                              name="contactPersonName"
+                              required
+                              value={bulkForm.contactPersonName}
+                              onChange={handleBulkChange}
+                              onBlur={handleBlur}
+                              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base"
+                              placeholder="Contact Person Name"
+                            />
+                            {errors.contactPersonName && touched.contactPersonName && (
+                              <p className="text-red-500 text-sm mt-1">{errors.contactPersonName}</p>
+                            )}
+                          </div>
+
+                          <div>
+                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                              Designation *
+                            </label>
+                            <input
+                              type="text"
+                              name="designation"
+                              required
+                              value={bulkForm.designation}
+                              onChange={handleBulkChange}
+                              onBlur={handleBlur}
+                              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base"
+                              placeholder="Designation"
+                            />
+                            {errors.designation && touched.designation && (
+                              <p className="text-red-500 text-sm mt-1">{errors.designation}</p>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          <div>
+                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                              Mobile Number *
+                            </label>
+                            <input
+                              type="tel"
+                              name="mobile"
+                              required
+                              value={bulkForm.mobile}
+                              onChange={handleBulkChange}
+                              onBlur={handleBlur}
+                              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base"
+                              placeholder="Mobile Number"
+                            />
+                            {errors.mobile && touched.mobile && (
+                              <p className="text-red-500 text-sm mt-1">{errors.mobile}</p>
+                            )}
+                          </div>
+
+                          <div>
+                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                              Email Address *
+                            </label>
+                            <input
+                              type="email"
+                              name="email"
+                              required
+                              value={bulkForm.email}
+                              onChange={handleBulkChange}
+                              onBlur={handleBlur}
+                              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base"
+                              placeholder="Email Address"
+                            />
+                            {errors.email && touched.email && (
+                              <p className="text-red-500 text-sm mt-1">{errors.email}</p>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          <div>
+                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                              Number of Participants *
+                            </label>
+                            <input
+                              type="number"
+                              name="numberOfParticipants"
+                              required
+                              min="1"
+                              value={bulkForm.numberOfParticipants}
+                              onChange={handleBulkChange}
+                              onBlur={handleBlur}
+                              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base"
+                              placeholder="Number of Participants"
+                            />
+                            {errors.numberOfParticipants && touched.numberOfParticipants && (
+                              <p className="text-red-500 text-sm mt-1">{errors.numberOfParticipants}</p>
+                            )}
+                          </div>
+
+                          <div>
+                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                              Organization Name *
+                            </label>
+                            <input
+                              type="text"
+                              name="organizationName"
+                              required
+                              value={bulkForm.organizationName}
+                              onChange={handleBulkChange}
+                              onBlur={handleBlur}
+                              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base"
+                              placeholder="Organization Name"
+                            />
+                            {errors.organizationName && touched.organizationName && (
+                              <p className="text-red-500 text-sm mt-1">{errors.organizationName}</p>
+                            )}
+                          </div>
+                        </div>
+
                         <div>
-                          <p className="text-green-800 font-black text-xl mb-1">
-                            Thank you!
-                          </p>
-                          <p className="text-green-700 font-semibold text-lg">
-                            Your bulk registration request has been submitted successfully.
-                          </p>
+                          <label className="block text-sm font-bold text-gray-700 mb-2">
+                            Additional Requirements
+                          </label>
+                          <textarea
+                            name="additionalRequirements"
+                            rows="4"
+                            value={bulkForm.additionalRequirements}
+                            onChange={handleBulkChange}
+                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base resize-none"
+                            placeholder="Any additional requirements or special requests..."
+                          ></textarea>
                         </div>
-                      </div>
-                    </div>
-                  </ScrollSection>
-                ) : (
-                  <form onSubmit={handleBulkSubmit} className="space-y-6">
-                    <div className="group">
-                      <label htmlFor="contactPersonName" className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wider">
-                        <FaUser className="inline-block w-4 h-4 mr-2 text-primary-600" />
-                        Contact Person Name *
-                      </label>
-                      <input
-                        type="text"
-                        id="contactPersonName"
-                        name="contactPersonName"
-                        required
-                        value={bulkForm.contactPersonName}
-                        onChange={handleBulkChange}
-                        className="w-full px-5 py-4 border-2 border-gray-300 rounded-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all duration-300 bg-white/80 backdrop-blur-sm font-semibold group-hover:border-primary-400"
-                        placeholder="Full Name"
-                      />
-                    </div>
 
-                    <div className="group">
-                      <label htmlFor="designation" className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wider">
-                        <FaBriefcase className="inline-block w-4 h-4 mr-2 text-primary-600" />
-                        Designation *
-                      </label>
-                      <input
-                        type="text"
-                        id="designation"
-                        name="designation"
-                        required
-                        value={bulkForm.designation}
-                        onChange={handleBulkChange}
-                        className="w-full px-5 py-4 border-2 border-gray-300 rounded-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all duration-300 bg-white/80 backdrop-blur-sm font-semibold group-hover:border-primary-400"
-                        placeholder="Designation"
-                      />
-                    </div>
+                        {submitError && (
+                          <div className="p-3 bg-red-50 border border-red-300 rounded text-red-700 text-sm">
+                            {submitError}
+                          </div>
+                        )}
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div className="group">
-                        <label htmlFor="mobile" className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wider">
-                          <FaPhone className="inline-block w-4 h-4 mr-2 text-primary-600" />
-                          Mobile Number *
-                        </label>
-                        <input
-                          type="tel"
-                          id="mobile"
-                          name="mobile"
-                          required
-                          value={bulkForm.mobile}
-                          onChange={handleBulkChange}
-                          className="w-full px-5 py-4 border-2 border-gray-300 rounded-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all duration-300 bg-white/80 backdrop-blur-sm font-semibold group-hover:border-primary-400"
-                          placeholder="Mobile Number"
-                        />
-                      </div>
-
-                      <div className="group">
-                        <label htmlFor="email" className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wider">
-                          <FaEnvelope className="inline-block w-4 h-4 mr-2 text-primary-600" />
-                          Email *
-                        </label>
-                        <input
-                          type="email"
-                          id="email"
-                          name="email"
-                          required
-                          value={bulkForm.email}
-                          onChange={handleBulkChange}
-                          className="w-full px-5 py-4 border-2 border-gray-300 rounded-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all duration-300 bg-white/80 backdrop-blur-sm font-semibold group-hover:border-primary-400"
-                          placeholder="Email Address"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="group">
-                      <label htmlFor="numberOfParticipants" className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wider">
-                        Number of Participants *
-                      </label>
-                      <input
-                        type="number"
-                        id="numberOfParticipants"
-                        name="numberOfParticipants"
-                        required
-                        min="1"
-                        value={bulkForm.numberOfParticipants}
-                        onChange={handleBulkChange}
-                        className="w-full px-5 py-4 border-2 border-gray-300 rounded-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all duration-300 bg-white/80 backdrop-blur-sm font-semibold group-hover:border-primary-400"
-                        placeholder="Number of Participants"
-                      />
-                    </div>
-
-                    <div className="group">
-                      <label htmlFor="organizationName" className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wider">
-                        <FaBuilding className="inline-block w-4 h-4 mr-2 text-primary-600" />
-                        Organization Name *
-                      </label>
-                      <input
-                        type="text"
-                        id="organizationName"
-                        name="organizationName"
-                        required
-                        value={bulkForm.organizationName}
-                        onChange={handleBulkChange}
-                        className="w-full px-5 py-4 border-2 border-gray-300 rounded-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all duration-300 bg-white/80 backdrop-blur-sm font-semibold group-hover:border-primary-400"
-                        placeholder="Organization Name"
-                      />
-                    </div>
-
-                    <div className="group">
-                      <label htmlFor="additionalRequirements" className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wider">
-                        Additional Requirements
-                      </label>
-                      <textarea
-                        id="additionalRequirements"
-                        name="additionalRequirements"
-                        rows="4"
-                        value={bulkForm.additionalRequirements}
-                        onChange={handleBulkChange}
-                        className="w-full px-5 py-4 border-2 border-gray-300 rounded-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all duration-300 bg-white/80 backdrop-blur-sm font-semibold group-hover:border-primary-400 resize-none"
-                        placeholder="Any additional requirements or special requests..."
-                      ></textarea>
-                    </div>
-
-                    <button
-                      type="submit"
-                      className="w-full group relative bg-gradient-to-r from-primary-600 via-primary-500 to-primary-600 text-white px-8 py-5 rounded-none font-black text-lg uppercase tracking-wider hover:from-primary-700 hover:via-primary-600 hover:to-primary-700 transition-all duration-500 ease-out shadow-2xl hover:shadow-[0_20px_50px_rgba(14,165,233,0.4)] transform hover:-translate-y-2 hover:scale-105 flex items-center justify-center gap-3 border-2 border-white/20 luxury-hover animate-luxury-glow"
-                    >
-                      <span className="relative z-10 animate-luxury-shimmer">Submit Request</span>
-                      <FaBuilding className="relative z-10 transform group-hover:scale-110 transition-transform duration-500 ease-out" />
-                    </button>
-                  </form>
+                        <button
+                          type="submit"
+                          disabled={isSubmitting}
+                          className="w-full bg-gradient-to-r from-green-600 to-green-700 text-white px-6 py-4 rounded-lg font-bold text-lg hover:shadow-lg transform hover:scale-105 transition-all duration-300 flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          {isSubmitting ? (
+                            <>
+                              <FaSpinner className="w-5 h-5 animate-spin" />
+                              Submitting...
+                            </>
+                          ) : (
+                            <>
+                              <FaUsers className="w-5 h-5" />
+                              Submit Bulk Registration Request
+                            </>
+                          )}
+                        </button>
+                      </form>
+                    )}
+                  </div>
                 )}
-              </div>
-            </ScrollSection>
-          )}
 
-          {/* Sponsorship Inquiry Form */}
-          {activeTab === 'sponsor' && (
-            <ScrollSection direction="zoom" delay={0}>
-              <div className="luxury-glass p-8 md:p-10 border-2 border-white/30 shadow-2xl">
-                <div className="mb-8">
-                  <h2 className="text-3xl md:text-4xl font-black text-gray-900 mb-4 luxury-text flex items-center">
-                    <FaHandshake className="w-8 h-8 mr-4 text-primary-600" />
-                    Sponsorship Inquiry
-                  </h2>
-                  <p className="text-gray-600 text-lg font-semibold">
-                    Partner with us for mutual growth and brand visibility.
-                  </p>
-                </div>
-
-                {submitted ? (
-                  <ScrollSection direction="zoom" delay={0}>
-                    <div className="p-8 bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-300 rounded-none shadow-2xl animate-luxury-entrance">
-                      <div className="flex items-center">
-                        <div className="flex-shrink-0 w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-600 rounded-none flex items-center justify-center mr-6 shadow-lg animate-luxury-pulse">
-                          <FaCheckCircle className="w-8 h-8 text-white" />
+                {/* Pacer Form */}
+                {activeTab === 'pacer' && (
+                  <div>
+                    <h4 className="text-xl font-bold text-gray-900 mb-6">Join us as Pacers</h4>
+                    
+                    {submitted ? (
+                      <div className="p-4 bg-green-50 border border-green-300 rounded-lg">
+                        <div className="flex items-center">
+                          <FaCheckCircle className="w-6 h-6 text-green-600 mr-3" />
+                          <div>
+                            <p className="text-green-800 font-bold text-lg">Thank you!</p>
+                            <p className="text-green-700">Your pacer application has been submitted successfully.</p>
+                          </div>
                         </div>
+                      </div>
+                    ) : (
+                      <form onSubmit={handlePacerSubmit} className="space-y-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          <div>
+                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                              Name *
+                            </label>
+                            <input
+                              type="text"
+                              name="name"
+                              required
+                              value={pacerForm.name}
+                              onChange={handlePacerChange}
+                              onBlur={handleBlur}
+                              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base"
+                              placeholder="Full Name"
+                            />
+                            {errors.name && touched.name && (
+                              <p className="text-red-500 text-sm mt-1">{errors.name}</p>
+                            )}
+                          </div>
+
+                          <div>
+                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                              Email Address *
+                            </label>
+                            <input
+                              type="email"
+                              name="email"
+                              required
+                              value={pacerForm.email}
+                              onChange={handlePacerChange}
+                              onBlur={handleBlur}
+                              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base"
+                              placeholder="Email Address"
+                            />
+                            {errors.email && touched.email && (
+                              <p className="text-red-500 text-sm mt-1">{errors.email}</p>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          <div>
+                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                              Mobile Number *
+                            </label>
+                            <input
+                              type="tel"
+                              name="mobile"
+                              required
+                              value={pacerForm.mobile}
+                              onChange={handlePacerChange}
+                              onBlur={handleBlur}
+                              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base"
+                              placeholder="Mobile Number"
+                            />
+                            {errors.mobile && touched.mobile && (
+                              <p className="text-red-500 text-sm mt-1">{errors.mobile}</p>
+                            )}
+                          </div>
+
+                          <div>
+                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                              Role Preference *
+                            </label>
+                            <CustomSelect
+                              name="rolePreference"
+                              value={pacerForm.rolePreference}
+                              onChange={handlePacerChange}
+                              options={[
+                                { value: 'pacer', label: 'Pacer' },
+                                { value: 'ambassador', label: 'Brand Ambassador' },
+                                { value: 'both', label: 'Both' }
+                              ]}
+                              placeholder="Select role preference"
+                              required
+                            />
+                            {errors.rolePreference && touched.rolePreference && (
+                              <p className="text-red-500 text-sm mt-1">{errors.rolePreference}</p>
+                            )}
+                          </div>
+                        </div>
+
                         <div>
-                          <p className="text-green-800 font-black text-xl mb-1">
-                            Thank you!
-                          </p>
-                          <p className="text-green-700 font-semibold text-lg">
-                            Your sponsorship inquiry has been submitted successfully.
-                          </p>
+                          <label className="block text-sm font-bold text-gray-700 mb-2">
+                            Running Experience & Why You Want to Join *
+                          </label>
+                          <textarea
+                            name="runningExperience"
+                            rows="4"
+                            required
+                            value={pacerForm.runningExperience}
+                            onChange={handlePacerChange}
+                            onBlur={handleBlur}
+                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base resize-none"
+                            placeholder="Tell us about your running experience and why you want to join as a pacer..."
+                          ></textarea>
+                          {errors.runningExperience && touched.runningExperience && (
+                            <p className="text-red-500 text-sm mt-1">{errors.runningExperience}</p>
+                          )}
                         </div>
-                      </div>
-                    </div>
-                  </ScrollSection>
-                ) : (
-                  <form onSubmit={handleSponsorSubmit} className="space-y-6">
-                    <div className="group">
-                      <label htmlFor="companyName" className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wider">
-                        <FaBuilding className="inline-block w-4 h-4 mr-2 text-primary-600" />
-                        Company Name *
-                      </label>
-                      <input
-                        type="text"
-                        id="companyName"
-                        name="companyName"
-                        required
-                        value={sponsorForm.companyName}
-                        onChange={handleSponsorChange}
-                        className="w-full px-5 py-4 border-2 border-gray-300 rounded-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all duration-300 bg-white/80 backdrop-blur-sm font-semibold group-hover:border-primary-400"
-                        placeholder="Company Name"
-                      />
-                    </div>
 
-                    <div className="group">
-                      <label htmlFor="contactPerson" className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wider">
-                        <FaUser className="inline-block w-4 h-4 mr-2 text-primary-600" />
-                        Contact Person *
-                      </label>
-                      <input
-                        type="text"
-                        id="contactPerson"
-                        name="contactPerson"
-                        required
-                        value={sponsorForm.contactPerson}
-                        onChange={handleSponsorChange}
-                        className="w-full px-5 py-4 border-2 border-gray-300 rounded-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all duration-300 bg-white/80 backdrop-blur-sm font-semibold group-hover:border-primary-400"
-                        placeholder="Contact Person Name"
-                      />
-                    </div>
+                        {submitError && (
+                          <div className="p-3 bg-red-50 border border-red-300 rounded text-red-700 text-sm">
+                            {submitError}
+                          </div>
+                        )}
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div className="group">
-                        <label htmlFor="email" className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wider">
-                          <FaEnvelope className="inline-block w-4 h-4 mr-2 text-primary-600" />
-                          Email Address *
-                        </label>
-                        <input
-                          type="email"
-                          id="email"
-                          name="email"
-                          required
-                          value={sponsorForm.email}
-                          onChange={handleSponsorChange}
-                          className="w-full px-5 py-4 border-2 border-gray-300 rounded-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all duration-300 bg-white/80 backdrop-blur-sm font-semibold group-hover:border-primary-400"
-                          placeholder="Email Address"
-                        />
-                      </div>
-
-                      <div className="group">
-                        <label htmlFor="phone" className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wider">
-                          <FaPhone className="inline-block w-4 h-4 mr-2 text-primary-600" />
-                          Phone Number *
-                        </label>
-                        <input
-                          type="tel"
-                          id="phone"
-                          name="phone"
-                          required
-                          value={sponsorForm.phone}
-                          onChange={handleSponsorChange}
-                          className="w-full px-5 py-4 border-2 border-gray-300 rounded-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all duration-300 bg-white/80 backdrop-blur-sm font-semibold group-hover:border-primary-400"
-                          placeholder="Phone Number"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="group relative">
-                      <label htmlFor="sponsorshipLevel" className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wider">
-                        Sponsorship Level *
-                      </label>
-                      <CustomSelect
-                        id="sponsorshipLevel"
-                        name="sponsorshipLevel"
-                        required
-                        value={sponsorForm.sponsorshipLevel}
-                        onChange={handleSponsorChange}
-                        placeholder="Select..."
-                        options={[
-                          { value: 'platinum', label: 'Platinum Sponsor' },
-                          { value: 'gold', label: 'Gold Sponsor' },
-                          { value: 'silver', label: 'Silver Sponsor' },
-                          { value: 'bronze', label: 'Bronze Sponsor' },
-                          { value: 'associate', label: 'Associate Sponsor' }
-                        ]}
-                        className="group-hover:border-primary-400"
-                      />
-                    </div>
-
-                    <div className="group">
-                      <label htmlFor="websiteUrl" className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wider">
-                        <FaGlobe className="inline-block w-4 h-4 mr-2 text-primary-600" />
-                        Website URL
-                      </label>
-                      <input
-                        type="url"
-                        id="websiteUrl"
-                        name="websiteUrl"
-                        value={sponsorForm.websiteUrl}
-                        onChange={handleSponsorChange}
-                        className="w-full px-5 py-4 border-2 border-gray-300 rounded-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all duration-300 bg-white/80 backdrop-blur-sm font-semibold group-hover:border-primary-400"
-                        placeholder="https://www.example.com"
-                      />
-                    </div>
-
-                    <div className="group">
-                      <label htmlFor="companyInfo" className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wider">
-                        Tell us about your company and sponsorship goals
-                      </label>
-                      <textarea
-                        id="companyInfo"
-                        name="companyInfo"
-                        rows="5"
-                        value={sponsorForm.companyInfo}
-                        onChange={handleSponsorChange}
-                        className="w-full px-5 py-4 border-2 border-gray-300 rounded-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all duration-300 bg-white/80 backdrop-blur-sm font-semibold group-hover:border-primary-400 resize-none"
-                        placeholder="Tell us about your company and your sponsorship goals..."
-                      ></textarea>
-                    </div>
-
-                    <button
-                      type="submit"
-                      className="w-full group relative bg-gradient-to-r from-primary-600 via-primary-500 to-primary-600 text-white px-8 py-5 rounded-none font-black text-lg uppercase tracking-wider hover:from-primary-700 hover:via-primary-600 hover:to-primary-700 transition-all duration-500 ease-out shadow-2xl hover:shadow-[0_20px_50px_rgba(14,165,233,0.4)] transform hover:-translate-y-2 hover:scale-105 flex items-center justify-center gap-3 border-2 border-white/20 luxury-hover animate-luxury-glow"
-                    >
-                      <span className="relative z-10 animate-luxury-shimmer">Submit Sponsorship Inquiry</span>
-                      <FaHandshake className="relative z-10 transform group-hover:scale-110 transition-transform duration-500 ease-out" />
-                    </button>
-                  </form>
+                        <button
+                          type="submit"
+                          disabled={isSubmitting}
+                          className="w-full bg-gradient-to-r from-green-600 to-green-700 text-white px-6 py-4 rounded-lg font-bold text-lg hover:shadow-lg transform hover:scale-105 transition-all duration-300 flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          {isSubmitting ? (
+                            <>
+                              <FaSpinner className="w-5 h-5 animate-spin" />
+                              Submitting...
+                            </>
+                          ) : (
+                            <>
+                              <FaRunning className="w-5 h-5" />
+                              Submit Pacer Application
+                            </>
+                          )}
+                        </button>
+                      </form>
+                    )}
+                  </div>
                 )}
-              </div>
-            </ScrollSection>
-          )}
 
-          {/* Pacers & Ambassador Form */}
-          {activeTab === 'pacer' && (
-            <ScrollSection direction="zoom" delay={0}>
-              <div className="luxury-glass p-8 md:p-10 border-2 border-white/30 shadow-2xl">
-                <div className="mb-8">
-                  <h2 className="text-3xl md:text-4xl font-black text-gray-900 mb-4 luxury-text flex items-center">
-                    <FaRunning className="w-8 h-8 mr-4 text-primary-600" />
-                    Join us as Pacers & Ambassador
-                  </h2>
-                  <p className="text-gray-600 text-lg font-semibold">
-                    Lead and inspire fellow runners as a pacer or brand ambassador.
-                  </p>
-                </div>
-
-                {submitted ? (
-                  <ScrollSection direction="zoom" delay={0}>
-                    <div className="p-8 bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-300 rounded-none shadow-2xl animate-luxury-entrance">
-                      <div className="flex items-center">
-                        <div className="flex-shrink-0 w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-600 rounded-none flex items-center justify-center mr-6 shadow-lg animate-luxury-pulse">
-                          <FaCheckCircle className="w-8 h-8 text-white" />
+                {/* Volunteer Form */}
+                {activeTab === 'volunteer' && (
+                  <div>
+                    <h4 className="text-xl font-bold text-gray-900 mb-6">Volunteer Registration</h4>
+                    
+                    {submitted ? (
+                      <div className="p-4 bg-green-50 border border-green-300 rounded-lg">
+                        <div className="flex items-center">
+                          <FaCheckCircle className="w-6 h-6 text-green-600 mr-3" />
+                          <div>
+                            <p className="text-green-800 font-bold text-lg">Thank you!</p>
+                            <p className="text-green-700">Your volunteer application has been submitted successfully.</p>
+                          </div>
                         </div>
+                      </div>
+                    ) : (
+                      <form onSubmit={handleVolunteerSubmit} className="space-y-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          <div>
+                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                              Name *
+                            </label>
+                            <input
+                              type="text"
+                              name="name"
+                              required
+                              value={volunteerForm.name}
+                              onChange={handleVolunteerChange}
+                              onBlur={handleBlur}
+                              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base"
+                              placeholder="Full Name"
+                            />
+                            {errors.name && touched.name && (
+                              <p className="text-red-500 text-sm mt-1">{errors.name}</p>
+                            )}
+                          </div>
+
+                          <div>
+                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                              Email Address *
+                            </label>
+                            <input
+                              type="email"
+                              name="email"
+                              required
+                              value={volunteerForm.email}
+                              onChange={handleVolunteerChange}
+                              onBlur={handleBlur}
+                              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base"
+                              placeholder="Email Address"
+                            />
+                            {errors.email && touched.email && (
+                              <p className="text-red-500 text-sm mt-1">{errors.email}</p>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          <div>
+                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                              Mobile Number *
+                            </label>
+                            <input
+                              type="tel"
+                              name="mobile"
+                              required
+                              value={volunteerForm.mobile}
+                              onChange={handleVolunteerChange}
+                              onBlur={handleBlur}
+                              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base"
+                              placeholder="Mobile Number"
+                            />
+                            {errors.mobile && touched.mobile && (
+                              <p className="text-red-500 text-sm mt-1">{errors.mobile}</p>
+                            )}
+                          </div>
+
+                          <div>
+                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                              Preferred Area *
+                            </label>
+                            <CustomSelect
+                              name="preferredArea"
+                              value={volunteerForm.preferredArea}
+                              onChange={handleVolunteerChange}
+                              options={[
+                                { value: 'registration', label: 'Registration' },
+                                { value: 'water-stations', label: 'Water Stations' },
+                                { value: 'crowd-management', label: 'Crowd Management' },
+                                { value: 'medical-support', label: 'Medical Support' },
+                                { value: 'finish-line', label: 'Finish Line' },
+                                { value: 'photography', label: 'Photography' },
+                                { value: 'logistics', label: 'Logistics' },
+                                { value: 'other', label: 'Other' }
+                              ]}
+                              placeholder="Select preferred area"
+                              required
+                            />
+                            {errors.preferredArea && touched.preferredArea && (
+                              <p className="text-red-500 text-sm mt-1">{errors.preferredArea}</p>
+                            )}
+                          </div>
+                        </div>
+
                         <div>
-                          <p className="text-green-800 font-black text-xl mb-1">
-                            Thank you!
-                          </p>
-                          <p className="text-green-700 font-semibold text-lg">
-                            Your application has been submitted successfully.
-                          </p>
+                          <label className="block text-sm font-bold text-gray-700 mb-2">
+                            Why do you want to volunteer? *
+                          </label>
+                          <textarea
+                            name="whyVolunteer"
+                            rows="4"
+                            required
+                            value={volunteerForm.whyVolunteer}
+                            onChange={handleVolunteerChange}
+                            onBlur={handleBlur}
+                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base resize-none"
+                            placeholder="Tell us why you want to volunteer..."
+                          ></textarea>
+                          {errors.whyVolunteer && touched.whyVolunteer && (
+                            <p className="text-red-500 text-sm mt-1">{errors.whyVolunteer}</p>
+                          )}
+                        </div>
+
+                        {submitError && (
+                          <div className="p-3 bg-red-50 border border-red-300 rounded text-red-700 text-sm">
+                            {submitError}
+                          </div>
+                        )}
+
+                        <button
+                          type="submit"
+                          disabled={isSubmitting}
+                          className="w-full bg-gradient-to-r from-green-600 to-green-700 text-white px-6 py-4 rounded-lg font-bold text-lg hover:shadow-lg transform hover:scale-105 transition-all duration-300 flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          {isSubmitting ? (
+                            <>
+                              <FaSpinner className="w-5 h-5 animate-spin" />
+                              Submitting...
+                            </>
+                          ) : (
+                            <>
+                              <FaHeart className="w-5 h-5" />
+                              Submit Volunteer Application
+                            </>
+                          )}
+                        </button>
+                      </form>
+                    )}
+                  </div>
+                )}
+
+                {/* Media Partner Form */}
+                {activeTab === 'media' && (
+                  <div>
+                    <h4 className="text-xl font-bold text-gray-900 mb-6">Media Partner Registration</h4>
+                    
+                    {submitted ? (
+                      <div className="p-4 bg-green-50 border border-green-300 rounded-lg">
+                        <div className="flex items-center">
+                          <FaCheckCircle className="w-6 h-6 text-green-600 mr-3" />
+                          <div>
+                            <p className="text-green-800 font-bold text-lg">Thank you!</p>
+                            <p className="text-green-700">Your media partner application has been submitted successfully.</p>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  </ScrollSection>
-                ) : (
-                  <form onSubmit={handleVolunteerSubmit} className="space-y-6">
-                    <div className="group">
-                      <label htmlFor="pacerName" className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wider">
-                        <FaUser className="inline-block w-4 h-4 mr-2 text-primary-600" />
-                        Name *
-                      </label>
-                      <input
-                        type="text"
-                        id="pacerName"
-                        name="name"
-                        required
-                        value={volunteerForm.name}
-                        onChange={handleVolunteerChange}
-                        className="w-full px-5 py-4 border-2 border-gray-300 rounded-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all duration-300 bg-white/80 backdrop-blur-sm font-semibold group-hover:border-primary-400"
-                        placeholder="Full Name"
-                      />
-                    </div>
+                    ) : (
+                      <form onSubmit={handleMediaSubmit} className="space-y-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          <div>
+                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                              Name *
+                            </label>
+                            <input
+                              type="text"
+                              name="name"
+                              required
+                              value={mediaForm.name}
+                              onChange={handleMediaChange}
+                              onBlur={handleBlur}
+                              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base"
+                              placeholder="Full Name"
+                            />
+                            {errors.name && touched.name && (
+                              <p className="text-red-500 text-sm mt-1">{errors.name}</p>
+                            )}
+                          </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div className="group">
-                        <label htmlFor="pacerEmail" className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wider">
-                          <FaEnvelope className="inline-block w-4 h-4 mr-2 text-primary-600" />
-                          Email Address *
-                        </label>
-                        <input
-                          type="email"
-                          id="pacerEmail"
-                          name="email"
-                          required
-                          value={volunteerForm.email}
-                          onChange={handleVolunteerChange}
-                          className="w-full px-5 py-4 border-2 border-gray-300 rounded-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all duration-300 bg-white/80 backdrop-blur-sm font-semibold group-hover:border-primary-400"
-                          placeholder="Email Address"
-                        />
-                      </div>
+                          <div>
+                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                              Email Address *
+                            </label>
+                            <input
+                              type="email"
+                              name="email"
+                              required
+                              value={mediaForm.email}
+                              onChange={handleMediaChange}
+                              onBlur={handleBlur}
+                              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base"
+                              placeholder="Email Address"
+                            />
+                            {errors.email && touched.email && (
+                              <p className="text-red-500 text-sm mt-1">{errors.email}</p>
+                            )}
+                          </div>
+                        </div>
 
-                      <div className="group">
-                        <label htmlFor="pacerMobile" className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wider">
-                          <FaPhone className="inline-block w-4 h-4 mr-2 text-primary-600" />
-                          Mobile Number *
-                        </label>
-                        <input
-                          type="tel"
-                          id="pacerMobile"
-                          name="mobile"
-                          required
-                          value={volunteerForm.mobile}
-                          onChange={handleVolunteerChange}
-                          className="w-full px-5 py-4 border-2 border-gray-300 rounded-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all duration-300 bg-white/80 backdrop-blur-sm font-semibold group-hover:border-primary-400"
-                          placeholder="Mobile Number"
-                        />
-                      </div>
-                    </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          <div>
+                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                              Mobile Number *
+                            </label>
+                            <input
+                              type="tel"
+                              name="mobile"
+                              required
+                              value={mediaForm.mobile}
+                              onChange={handleMediaChange}
+                              onBlur={handleBlur}
+                              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base"
+                              placeholder="Mobile Number"
+                            />
+                            {errors.mobile && touched.mobile && (
+                              <p className="text-red-500 text-sm mt-1">{errors.mobile}</p>
+                            )}
+                          </div>
 
-                    <div className="group relative">
-                      <label htmlFor="pacerRole" className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wider">
-                        Role Preference *
-                      </label>
-                      <CustomSelect
-                        id="pacerRole"
-                        name="preferredArea"
-                        required
-                        value={volunteerForm.preferredArea}
-                        onChange={handleVolunteerChange}
-                        placeholder="Select..."
-                        options={[
-                          { value: 'pacer', label: 'Pacer' },
-                          { value: 'ambassador', label: 'Brand Ambassador' },
-                          { value: 'both', label: 'Both' }
-                        ]}
-                        className="group-hover:border-primary-400"
-                      />
-                    </div>
+                          <div>
+                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                              Media Type *
+                            </label>
+                            <CustomSelect
+                              name="mediaType"
+                              value={mediaForm.mediaType}
+                              onChange={handleMediaChange}
+                              options={[
+                                { value: 'photography', label: 'Photography' },
+                                { value: 'videography', label: 'Videography' },
+                                { value: 'journalism', label: 'Journalism' },
+                                { value: 'social-media', label: 'Social Media' },
+                                { value: 'live-streaming', label: 'Live Streaming' },
+                                { value: 'other', label: 'Other' }
+                              ]}
+                              placeholder="Select media type"
+                              required
+                            />
+                            {errors.mediaType && touched.mediaType && (
+                              <p className="text-red-500 text-sm mt-1">{errors.mediaType}</p>
+                            )}
+                          </div>
+                        </div>
 
-                    <div className="group">
-                      <label htmlFor="pacerExperience" className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wider">
-                        Running Experience & Why You Want to Join *
-                      </label>
-                      <textarea
-                        id="pacerExperience"
-                        name="whyVolunteer"
-                        required
-                        rows="5"
-                        value={volunteerForm.whyVolunteer}
-                        onChange={handleVolunteerChange}
-                        className="w-full px-5 py-4 border-2 border-gray-300 rounded-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all duration-300 bg-white/80 backdrop-blur-sm font-semibold group-hover:border-primary-400 resize-none"
-                        placeholder="Tell us about your running experience and why you want to join as a pacer/ambassador..."
-                      ></textarea>
-                    </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          <div>
+                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                              Organization/Company
+                            </label>
+                            <input
+                              type="text"
+                              name="organization"
+                              value={mediaForm.organization}
+                              onChange={handleMediaChange}
+                              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base"
+                              placeholder="Organization/Company Name"
+                            />
+                          </div>
 
-                    <button
-                      type="submit"
-                      className="w-full group relative bg-gradient-to-r from-primary-600 via-primary-500 to-primary-600 text-white px-8 py-5 rounded-none font-black text-lg uppercase tracking-wider hover:from-primary-700 hover:via-primary-600 hover:to-primary-700 transition-all duration-500 ease-out shadow-2xl hover:shadow-[0_20px_50px_rgba(14,165,233,0.4)] transform hover:-translate-y-2 hover:scale-105 flex items-center justify-center gap-3 border-2 border-white/20 luxury-hover animate-luxury-glow"
-                    >
-                      <span className="relative z-10 animate-luxury-shimmer">Submit Application</span>
-                      <FaRunning className="relative z-10 transform group-hover:scale-110 transition-transform duration-500 ease-out" />
-                    </button>
-                  </form>
+                          <div>
+                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                              Equipment Available
+                            </label>
+                            <input
+                              type="text"
+                              name="equipment"
+                              value={mediaForm.equipment}
+                              onChange={handleMediaChange}
+                              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base"
+                              placeholder="Camera, Drone, etc."
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block text-sm font-bold text-gray-700 mb-2">
+                            Experience & Portfolio *
+                          </label>
+                          <textarea
+                            name="experience"
+                            rows="4"
+                            required
+                            value={mediaForm.experience}
+                            onChange={handleMediaChange}
+                            onBlur={handleBlur}
+                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base resize-none"
+                            placeholder="Tell us about your media experience and provide portfolio links..."
+                          ></textarea>
+                          {errors.experience && touched.experience && (
+                            <p className="text-red-500 text-sm mt-1">{errors.experience}</p>
+                          )}
+                        </div>
+
+                        {submitError && (
+                          <div className="p-3 bg-red-50 border border-red-300 rounded text-red-700 text-sm">
+                            {submitError}
+                          </div>
+                        )}
+
+                        <button
+                          type="submit"
+                          disabled={isSubmitting}
+                          className="w-full bg-gradient-to-r from-green-600 to-green-700 text-white px-6 py-4 rounded-lg font-bold text-lg hover:shadow-lg transform hover:scale-105 transition-all duration-300 flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          {isSubmitting ? (
+                            <>
+                              <FaSpinner className="w-5 h-5 animate-spin" />
+                              Submitting...
+                            </>
+                          ) : (
+                            <>
+                              <FaCamera className="w-5 h-5" />
+                              Submit Media Partner Application
+                            </>
+                          )}
+                        </button>
+                      </form>
+                    )}
+                  </div>
                 )}
+                </div>
               </div>
-            </ScrollSection>
-          )}
+            </div>
+          </div>
         </div>
       </section>
     </div>
@@ -962,4 +1532,3 @@ const GetInvolved = () => {
 };
 
 export default GetInvolved;
-

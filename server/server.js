@@ -118,7 +118,7 @@ try {
 // Load logo as base64
 let logoBase64 = '';
 try {
-  const logoPath = path.join(__dirname, '..', 'public', 'marathon-logo.png');
+  const logoPath = path.join(__dirname, '..', 'public', 'marathon-logo-new.png');
   if (fs.existsSync(logoPath)) {
     const logoBuffer = fs.readFileSync(logoPath);
     logoBase64 = logoBuffer.toString('base64');
@@ -208,6 +208,7 @@ const formatEmailHTML = (formType, formData) => {
     <html>
     <head>
       <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <style>
         * {
           margin: 0;
@@ -218,52 +219,40 @@ const formatEmailHTML = (formType, formData) => {
           font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
           line-height: 1.6;
           color: #1f2937;
-          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-          padding: 40px 20px;
-          min-height: 100vh;
+          background: #f3f4f6;
+          padding: 20px;
         }
         .email-wrapper {
-          max-width: 650px;
+          max-width: 700px;
           margin: 0 auto;
-        }
-        .container {
           background: #ffffff;
-          border-radius: 16px;
+          border-radius: 20px;
           overflow: hidden;
-          box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+          box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
         }
         .header {
-          background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 50%, #0369a1 100%);
+          background: linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #60a5fa 100%);
           color: white;
-          padding: 40px 30px;
+          padding: 50px 40px;
           text-align: center;
           position: relative;
-          overflow: hidden;
         }
-        .header::before {
+        .header::after {
           content: '';
           position: absolute;
-          top: -50%;
-          left: -50%;
-          width: 200%;
-          height: 200%;
-          background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
-          animation: pulse 3s ease-in-out infinite;
-        }
-        @keyframes pulse {
-          0%, 100% { transform: scale(1); opacity: 0.5; }
-          50% { transform: scale(1.1); opacity: 0.8; }
-        }
-        .header-content {
-          position: relative;
-          z-index: 1;
+          bottom: 0;
+          left: 0;
+          right: 0;
+          height: 4px;
+          background: linear-gradient(90deg, #fbbf24, #f59e0b, #fbbf24);
         }
         .logo-container {
-          margin-bottom: 25px;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          min-height: 70px;
+          background: white;
+          border-radius: 16px;
+          padding: 25px;
+          margin: 0 auto 25px;
+          display: inline-block;
+          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
         }
         .logo-img {
           max-width: 200px;
@@ -271,174 +260,205 @@ const formatEmailHTML = (formType, formData) => {
           height: auto;
           width: auto;
           object-fit: contain;
-          filter: brightness(0) invert(1);
-          background: transparent;
-          display: block;
-        }
-        .header-icon {
-          font-size: 48px;
-          margin-bottom: 15px;
           display: block;
         }
         .header h1 {
-          margin: 0;
-          font-size: 28px;
-          font-weight: 700;
+          font-size: 32px;
+          font-weight: 800;
+          margin: 20px 0 10px;
           letter-spacing: -0.5px;
-          text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+          text-transform: uppercase;
         }
         .header .form-type {
-          margin-top: 10px;
-          font-size: 15px;
+          font-size: 16px;
+          font-weight: 600;
           opacity: 0.95;
-          font-weight: 500;
-          letter-spacing: 0.3px;
+          background: rgba(255, 255, 255, 0.2);
+          padding: 8px 20px;
+          border-radius: 20px;
+          display: inline-block;
+          margin-top: 10px;
         }
         .content {
-          padding: 40px 30px;
+          padding: 45px 40px;
         }
-        .section {
-          margin: 30px 0;
+        .section-header {
+          background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+          padding: 25px 30px;
+          border-radius: 16px;
+          margin-bottom: 35px;
+          box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+          position: relative;
+          overflow: hidden;
         }
-        .section:first-child {
-          margin-top: 0;
+        .section-header::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          right: 0;
+          width: 200px;
+          height: 200px;
+          background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
+          border-radius: 50%;
+          transform: translate(30%, -30%);
         }
         .section-title {
-          font-size: 20px;
-          font-weight: 700;
-          color: #0ea5e9;
-          margin-bottom: 20px;
-          padding-bottom: 12px;
-          border-bottom: 3px solid #e5e7eb;
+          font-size: 26px;
+          font-weight: 900;
+          color: #ffffff;
           display: flex;
           align-items: center;
-          gap: 10px;
+          gap: 15px;
+          position: relative;
+          z-index: 1;
+          text-transform: uppercase;
+          letter-spacing: 1px;
         }
-        .section-title::after {
-          content: '';
-          flex: 1;
-          height: 3px;
-          background: linear-gradient(90deg, #0ea5e9 0%, transparent 100%);
-          margin-left: 10px;
+        .section-title span:first-child {
+          font-size: 32px;
+          filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
         }
         .fields-grid {
           display: grid;
-          gap: 16px;
+          gap: 20px;
         }
         .field-group {
-          background: linear-gradient(135deg, #f9fafb 0%, #ffffff 100%);
-          padding: 20px;
-          border-radius: 12px;
-          border-left: 4px solid #0ea5e9;
-          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+          background: #ffffff;
+          padding: 25px;
+          border-radius: 14px;
+          border: 2px solid #e5e7eb;
           transition: all 0.3s ease;
+          position: relative;
+        }
+        .field-group::before {
+          content: '';
+          position: absolute;
+          left: 0;
+          top: 0;
+          bottom: 0;
+          width: 5px;
+          background: linear-gradient(180deg, #3b82f6, #60a5fa);
+          border-radius: 14px 0 0 14px;
+          opacity: 0;
+          transition: opacity 0.3s ease;
+        }
+        .field-group:hover::before {
+          opacity: 1;
         }
         .field-group:hover {
-          transform: translateX(4px);
-          box-shadow: 0 4px 12px rgba(14, 165, 233, 0.15);
+          border-color: #3b82f6;
+          box-shadow: 0 8px 20px rgba(59, 130, 246, 0.15);
+          transform: translateY(-2px);
         }
         .field-label {
           font-weight: 700;
           color: #6b7280;
-          font-size: 11px;
+          font-size: 12px;
           text-transform: uppercase;
-          letter-spacing: 1px;
-          margin-bottom: 8px;
-          display: flex;
-          align-items: center;
-          gap: 6px;
-        }
-        .field-label::before {
-          content: '▸';
-          color: #0ea5e9;
-          font-size: 14px;
+          letter-spacing: 1.2px;
+          margin-bottom: 10px;
+          display: block;
         }
         .field-value {
           color: #111827;
-          font-size: 16px;
-          font-weight: 500;
+          font-size: 17px;
+          font-weight: 600;
           word-break: break-word;
-          line-height: 1.5;
+          line-height: 1.6;
         }
         .footer {
           background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
-          padding: 25px 30px;
-          border-top: 2px solid #e5e7eb;
+          padding: 35px 40px;
+          border-top: 3px solid #e5e7eb;
           text-align: center;
         }
-        .footer-content {
-          font-size: 13px;
-          color: #6b7280;
-          line-height: 1.6;
+        .footer-title {
+          font-size: 14px;
+          font-weight: 700;
+          color: #374151;
+          margin-bottom: 12px;
+          text-transform: uppercase;
+          letter-spacing: 1px;
         }
         .reply-to {
-          color: #0ea5e9;
+          color: #3b82f6;
           text-decoration: none;
-          font-weight: 600;
-          transition: color 0.3s ease;
+          font-weight: 700;
+          font-size: 16px;
+          transition: all 0.3s ease;
+          display: inline-block;
+          padding: 8px 16px;
+          border-radius: 8px;
+          background: #eff6ff;
         }
         .reply-to:hover {
-          color: #0284c7;
+          color: #1e40af;
+          background: #dbeafe;
+          transform: translateY(-2px);
         }
-        .divider {
-          height: 1px;
-          background: linear-gradient(90deg, transparent 0%, #e5e7eb 50%, transparent 100%);
-          margin: 30px 0;
+        .footer-info {
+          margin-top: 20px;
+          padding-top: 20px;
+          border-top: 1px solid #d1d5db;
+          font-size: 12px;
+          color: #9ca3af;
+          line-height: 1.5;
         }
         @media only screen and (max-width: 600px) {
           body {
-            padding: 20px 10px;
-          }
-          .content {
-            padding: 30px 20px;
+            padding: 10px;
           }
           .header {
-            padding: 30px 20px;
+            padding: 35px 25px;
+          }
+          .content {
+            padding: 30px 25px;
+          }
+          .footer {
+            padding: 25px 20px;
           }
           .header h1 {
             font-size: 24px;
           }
           .field-group {
-            padding: 16px;
+            padding: 20px;
           }
         }
       </style>
     </head>
     <body>
       <div class="email-wrapper">
-        <div class="container">
-          <div class="header">
-            <div class="header-content">
-              <div class="logo-container">
-                ${logoBase64 ? `<img src="data:image/png;base64,${logoBase64}" alt="Marathon Logo" class="logo-img">` : '<span class="header-icon">📧</span>'}
-              </div>
-              <h1>New Form Submission</h1>
-              <div class="form-type">${escapeHTML(formType)}</div>
+        <div class="header">
+          <div class="logo-container">
+            ${logoBase64 ? `<img src="data:image/png;base64,${logoBase64}" alt="Marathon Logo" class="logo-img">` : '<span style="font-size:48px">🏃</span>'}
+          </div>
+          <h1>New Form Submission</h1>
+          <div class="form-type">${escapeHTML(formType)}</div>
+        </div>
+        
+        <div class="content">
+          <div class="section-header">
+            <div class="section-title">
+              <span>📋</span>
+              <span>Submission Details</span>
             </div>
           </div>
-          
-          <div class="content">
-            <div class="section">
-              <div class="section-title">
-                <span>📋</span>
-                <span>Form Details</span>
+          <div class="fields-grid">
+            ${fields.map(field => `
+              <div class="field-group">
+                <div class="field-label">${field.label}</div>
+                <div class="field-value">${field.value}</div>
               </div>
-              <div class="fields-grid">
-                ${fields.map(field => `
-                  <div class="field-group">
-                    <div class="field-label">${field.label}</div>
-                    <div class="field-value">${field.value}</div>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
+            `).join('')}
           </div>
-          
-          <div class="footer">
-            <div class="footer-content">
-              <strong>Reply To:</strong><br>
-              <a href="mailto:${escapeHTML(formData.email || 'N/A')}" class="reply-to">${escapeHTML(formData.email || 'N/A')}</a>
-            </div>
+        </div>
+        
+        <div class="footer">
+          <div class="footer-title">📧 Reply To</div>
+          <a href="mailto:${escapeHTML(formData.email || 'N/A')}" class="reply-to">${escapeHTML(formData.email || 'N/A')}</a>
+          <div class="footer-info">
+            This is an automated notification from Fitcover360 Marathon Registration System.<br>
+            © ${new Date().getFullYear()} Fitcover360. All rights reserved.
           </div>
         </div>
       </div>

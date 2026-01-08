@@ -1,8 +1,8 @@
 import React from 'react';
 import { useScrollAnimation } from '../hooks/useScrollAnimation';
 
-const ScrollSection = ({ children, delay = 0, direction = 'up' }) => {
-  const [ref, isVisible] = useScrollAnimation({ once: true, threshold: 0.1 });
+const ScrollSection = ({ children, delay = 0, direction = 'up', once = true }) => {
+  const [ref, isVisible] = useScrollAnimation({ once, threshold: 0.15 });
 
   const getAnimationClass = () => {
     if (!isVisible) return '';
@@ -24,6 +24,8 @@ const ScrollSection = ({ children, delay = 0, direction = 'up' }) => {
       className={getAnimationClass()}
       style={{
         transitionDelay: `${delay}ms`,
+        willChange: 'opacity, transform',
+        backfaceVisibility: 'hidden',
       }}
     >
       {children}

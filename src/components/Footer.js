@@ -1,135 +1,140 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { FaEnvelope, FaPhone, FaMapMarkerAlt, FaArrowRight } from 'react-icons/fa';
-import ScrollSection from './ScrollSection';
+import { 
+  FaEnvelope, 
+  FaPhone, 
+  FaMapMarkerAlt, 
+  FaFacebookF, 
+  FaTwitter, 
+  FaInstagram, 
+  FaLinkedinIn,
+  FaYoutube,
+  FaWhatsapp
+} from 'react-icons/fa';
 
 const Footer = () => {
   return (
-    <footer className="bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 text-gray-300 mt-auto border-t-2 border-gray-700/50 relative overflow-hidden">
-      {/* Background Pattern */}
-      <div 
-        className="absolute inset-0 opacity-10"
-        style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`
-        }}
-      ></div>
-      <div className="container mx-auto px-4 py-12 md:py-16 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 md:gap-12">
-          {/* About Section */}
-          <ScrollSection direction="up" delay={0}>
-            <div className="group">
-              <h3 className="text-white text-xl md:text-2xl font-black mb-4 bg-gradient-to-r from-primary-400 via-primary-300 to-primary-400 bg-clip-text text-transparent luxury-text">
-                Fitcover360
-              </h3>
-              <p className="text-sm md:text-base text-gray-400 leading-relaxed font-medium group-hover:text-gray-300 transition-colors">
-                Official marathon event website. Join us for an unforgettable running experience.
-              </p>
-            </div>
-          </ScrollSection>
+    <footer className="bg-gradient-to-br from-gray-900 via-black to-gray-900 text-gray-300 mt-auto relative overflow-hidden">
+      {/* Animated Background Elements */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-20 left-20 w-40 h-40 bg-gradient-to-br from-yellow-400/5 to-orange-400/3 rounded-full blur-3xl animate-float"></div>
+        <div className="absolute bottom-20 right-20 w-48 h-48 bg-gradient-to-br from-yellow-400/3 to-yellow-600/2 rounded-full blur-3xl animate-float" style={{ animationDelay: '3s' }}></div>
+      </div>
 
-          {/* Quick Links */}
-          <ScrollSection direction="up" delay={100}>
-            <div className="group">
-              <h3 className="text-white text-lg md:text-xl font-black mb-4 luxury-text">Quick Links</h3>
-              <ul className="space-y-3 text-sm md:text-base">
-                <li>
-                  <Link to="/" className="hover:text-primary-400 transition-all duration-300 flex items-center group/link font-semibold">
-                    <span className="w-0 group-hover/link:w-2 h-0.5 bg-primary-400 mr-0 group-hover/link:mr-2 transition-all duration-300"></span>
-                    <FaArrowRight className="w-3 h-3 mr-2 opacity-0 group-hover/link:opacity-100 transform group-hover/link:translate-x-1 transition-all duration-300" />
-                    Home
-                  </Link>
-                </li>
+      <div className="container mx-auto px-4 py-12 relative z-10">
+        {/* Main Footer Content - 3 Columns Desktop, Stack Mobile */}
+        <div className="flex flex-col lg:flex-row lg:justify-between gap-8 lg:gap-12 mb-8">
+          
+          {/* Left: Logo & About */}
+          <div className="flex-1 lg:max-w-[33%]">
+            <div className="mb-6">
+              <img 
+                src="/marathon-logo-new.png" 
+                alt="Marathon Logo" 
+                className="h-20 w-auto mb-6 drop-shadow-2xl"
+              />
+            </div>
+            <p className="text-gray-400 leading-relaxed text-sm">
+              A Marathon is an event, where we meet and learn that people who are changing the world are not someone who are from out of this world.
+            </p>
+            
+            {/* Quick Links - Below About */}
+            <div className="mt-6">
+              <h4 className="text-white font-bold text-sm mb-3 uppercase">Quick Links</h4>
+              <div className="flex flex-wrap gap-3">
+                <Link to="/" className="text-gray-400 hover:text-yellow-400 transition-colors text-sm">Home</Link>
+                <span className="text-gray-600">•</span>
+                <Link to="/about" className="text-gray-400 hover:text-yellow-400 transition-colors text-sm">About</Link>
+                <span className="text-gray-600">•</span>
+                <Link to="/gallery" className="text-gray-400 hover:text-yellow-400 transition-colors text-sm">Gallery</Link>
+                <span className="text-gray-600">•</span>
+                <Link to="/get-involved" className="text-gray-400 hover:text-yellow-400 transition-colors text-sm">Get Involved</Link>
+                <span className="text-gray-600">•</span>
+                <Link to="/contact" className="text-gray-400 hover:text-yellow-400 transition-colors text-sm">Contact</Link>
+              </div>
+            </div>
+          </div>
+
+          {/* Middle: Contact Details */}
+          <div className="flex-1 lg:max-w-[33%]">
+            <h3 className="text-white font-bold text-xl mb-6 uppercase">
+              <span className="border-b-2 border-yellow-400 pb-2">Contact Details</span>
+            </h3>
+            <ul className="space-y-4 text-sm">
+              <li className="flex items-start">
+                <FaPhone className="w-4 h-4 mt-1 mr-3 flex-shrink-0 text-yellow-400" />
+                <a href="tel:+919284088936" className="text-gray-300 hover:text-yellow-400 transition-colors">+ 91 9284088936</a>
+              </li>
+              <li className="flex items-start">
+                <FaEnvelope className="w-4 h-4 mt-1 mr-3 flex-shrink-0 text-yellow-400" />
+                <div>
+                  <a href="mailto:shubham@fitcover360.com" className="text-gray-300 hover:text-yellow-400 transition-colors block">shubham@fitcover360.com</a>
+                </div>
+              </li>
+              <li className="flex items-start">
+                <FaMapMarkerAlt className="w-4 h-4 mt-1 mr-3 flex-shrink-0 text-yellow-400" />
+                <span className="text-gray-300">Pune, Maharashtra, India</span>
+              </li>
+            </ul>
+          </div>
+
+          {/* Right: Customer Support */}
+          <div className="flex-1 lg:max-w-[33%]">
+            <h3 className="text-white font-bold text-xl mb-6 uppercase">
+              <span className="border-b-2 border-yellow-400 pb-2">Customer Support</span>
+            </h3>
+            <ul className="space-y-3 text-sm text-gray-300">
+              <li className="font-bold text-yellow-400">FITCOVER360</li>
+              <li>Working Days: Monday - Friday</li>
+              <li>Business Hours: 10 AM - 5 PM</li>
+              <li className="pt-2">
+                <span className="text-gray-400">For Sponsorships:</span><br/>
+                <a href="mailto:shubham@fitcover360.com" className="text-gray-300 hover:text-yellow-400 transition-colors">shubham@fitcover360.com</a>
+              </li>
               <li>
-                <Link to="/about" className="hover:text-primary-400 transition-all duration-300 flex items-center group/link font-semibold">
-                  <span className="w-0 group-hover/link:w-2 h-0.5 bg-primary-400 mr-0 group-hover/link:mr-2 transition-all duration-300"></span>
-                  <FaArrowRight className="w-3 h-3 mr-2 opacity-0 group-hover/link:opacity-100 transform group-hover/link:translate-x-1 transition-all duration-300" />
-                    About Us
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/get-involved" className="hover:text-primary-400 transition-all duration-300 flex items-center group/link font-semibold">
-                    <span className="w-0 group-hover/link:w-2 h-0.5 bg-primary-400 mr-0 group-hover/link:mr-2 transition-all duration-300"></span>
-                    <FaArrowRight className="w-3 h-3 mr-2 opacity-0 group-hover/link:opacity-100 transform group-hover/link:translate-x-1 transition-all duration-300" />
-                    Get Involved
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/contact" className="hover:text-primary-400 transition-all duration-300 flex items-center group/link font-semibold">
-                    <span className="w-0 group-hover/link:w-2 h-0.5 bg-primary-400 mr-0 group-hover/link:mr-2 transition-all duration-300"></span>
-                    <FaArrowRight className="w-3 h-3 mr-2 opacity-0 group-hover/link:opacity-100 transform group-hover/link:translate-x-1 transition-all duration-300" />
-                    Contact
-                  </Link>
-                </li>
-              </ul>
-            </div>
-          </ScrollSection>
-
-          {/* Legal */}
-          <ScrollSection direction="up" delay={200}>
-            <div className="group">
-              <h3 className="text-white text-lg md:text-xl font-black mb-4 luxury-text">Legal</h3>
-              <ul className="space-y-3 text-sm md:text-base">
-                <li>
-                  <Link to="/privacy-policy" className="hover:text-primary-400 transition-all duration-300 flex items-center group/link font-semibold">
-                    <span className="w-0 group-hover/link:w-2 h-0.5 bg-primary-400 mr-0 group-hover/link:mr-2 transition-all duration-300"></span>
-                    <FaArrowRight className="w-3 h-3 mr-2 opacity-0 group-hover/link:opacity-100 transform group-hover/link:translate-x-1 transition-all duration-300" />
-                    Privacy Policy
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/terms-and-conditions" className="hover:text-primary-400 transition-all duration-300 flex items-center group/link font-semibold">
-                    <span className="w-0 group-hover/link:w-2 h-0.5 bg-primary-400 mr-0 group-hover/link:mr-2 transition-all duration-300"></span>
-                    <FaArrowRight className="w-3 h-3 mr-2 opacity-0 group-hover/link:opacity-100 transform group-hover/link:translate-x-1 transition-all duration-300" />
-                    Terms & Conditions
-                  </Link>
-                </li>
-              </ul>
-            </div>
-          </ScrollSection>
-
-          {/* Contact Info */}
-          <ScrollSection direction="up" delay={300}>
-            <div className="group">
-              <h3 className="text-white text-lg md:text-xl font-black mb-4 luxury-text">Contact</h3>
-              <ul className="space-y-4 text-sm md:text-base">
-                <li>
-                  <a href="mailto:shubham@fitcover360.com" className="hover:text-primary-400 transition-all duration-300 flex items-start group/link font-semibold">
-                    <div className="flex-shrink-0 w-6 h-6 bg-gradient-to-br from-primary-500 to-primary-600 rounded-none flex items-center justify-center mr-3 mt-0.5 shadow-lg transform group-hover/link:scale-110 group-hover/link:rotate-3 transition-all duration-500">
-                      <FaEnvelope className="w-3.5 h-3.5 text-white" />
-                    </div>
-                    <span className="group-hover/link:translate-x-1 transition-transform duration-300">shubham@fitcover360.com</span>
-                  </a>
-                </li>
-                <li>
-                  <a href="tel:+919284088936" className="hover:text-primary-400 transition-all duration-300 flex items-start group/link font-semibold">
-                    <div className="flex-shrink-0 w-6 h-6 bg-gradient-to-br from-primary-500 to-primary-600 rounded-none flex items-center justify-center mr-3 mt-0.5 shadow-lg transform group-hover/link:scale-110 group-hover/link:rotate-3 transition-all duration-500">
-                      <FaPhone className="w-3.5 h-3.5 text-white" />
-                    </div>
-                    <span className="group-hover/link:translate-x-1 transition-transform duration-300">+91 9284088936</span>
-                  </a>
-                </li>
-                <li className="pt-2">
-                  <div className="flex items-start group/link">
-                    <div className="flex-shrink-0 w-6 h-6 bg-gradient-to-br from-primary-500 to-primary-600 rounded-none flex items-center justify-center mr-3 mt-0.5 shadow-lg transform group-hover/link:scale-110 group-hover/link:rotate-3 transition-all duration-500">
-                      <FaMapMarkerAlt className="w-3.5 h-3.5 text-white" />
-                    </div>
-                    <span className="text-gray-400 group-hover/link:text-gray-300 transition-colors font-medium leading-relaxed">GAT NO 101 Plot No. 52C,<br />
-                    Jogeshwari Suncity Kesanand,<br />
-                    Pune, Maharashtra - 412207</span>
-                  </div>
-                </li>
-              </ul>
-            </div>
-          </ScrollSection>
+                <span className="text-gray-400">Bulk Registrations:</span><br/>
+                <a href="mailto:shubham@fitcover360.com" className="text-gray-300 hover:text-yellow-400 transition-colors">shubham@fitcover360.com</a>
+              </li>
+            </ul>
+          </div>
         </div>
 
-        <ScrollSection direction="up" delay={400}>
-          <div className="border-t-2 border-gray-700/50 mt-12 pt-8 text-center">
-            <p className="text-sm md:text-base text-gray-400 font-semibold">
-              &copy; {new Date().getFullYear()} Fitcover360. All rights reserved.
-            </p>
+        {/* Social Media & Bottom Bar */}
+        <div className="border-t border-gray-800 pt-6">
+          <div className="flex flex-col items-center space-y-4">
+            {/* Social Icons */}
+            <div className="flex gap-3">
+              {[
+                { icon: FaFacebookF, color: 'bg-blue-600 hover:bg-blue-500', href: '#', label: 'Facebook' },
+                { icon: FaInstagram, color: 'bg-pink-600 hover:bg-pink-500', href: 'https://www.instagram.com/punekarhalfmarathon/', label: 'Instagram' },
+                { icon: FaTwitter, color: 'bg-blue-400 hover:bg-blue-300', href: '#', label: 'Twitter' },
+                { icon: FaLinkedinIn, color: 'bg-blue-700 hover:bg-blue-600', href: '#', label: 'LinkedIn' },
+                { icon: FaYoutube, color: 'bg-red-600 hover:bg-red-500', href: '#', label: 'YouTube' }
+              ].map((social, index) => (
+                <a
+                  key={index}
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`w-10 h-10 ${social.color} rounded-full flex items-center justify-center text-white transition-all duration-300 transform hover:scale-110 shadow-lg`}
+                  aria-label={social.label}
+                >
+                  <social.icon className="w-4 h-4" />
+                </a>
+              ))}
+            </div>
+            
+            {/* Copyright & Links - Center on Mobile, Right on Desktop */}
+            <div className="text-sm text-gray-400 text-center lg:ml-[180px]">
+              <p className="mb-2">&copy; {new Date().getFullYear()} Pune Half Marathon. Organized by <span className="text-yellow-400 font-bold">Fitcover360</span></p>
+              <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 justify-center items-center">
+                <Link to="/privacy-policy" className="hover:text-yellow-400 transition-colors">Privacy Policy</Link>
+                <span className="hidden sm:inline text-gray-600">•</span>
+                <Link to="/terms-and-conditions" className="hover:text-yellow-400 transition-colors">Terms & Conditions</Link>
+              </div>
+            </div>
           </div>
-        </ScrollSection>
+        </div>
       </div>
     </footer>
   );

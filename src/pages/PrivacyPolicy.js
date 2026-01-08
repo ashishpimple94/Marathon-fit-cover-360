@@ -13,25 +13,25 @@ const PrivacyPolicy = () => {
           backgroundSize: 'cover',
           backgroundPosition: 'center',
           backgroundRepeat: 'no-repeat',
-          minHeight: '500px',
+          minHeight: '400px',
           filter: 'brightness(1.05) contrast(1.1)',
         }}
       >
         <div className="absolute inset-0 bg-gradient-to-br from-primary-900/50 via-primary-800/45 to-primary-900/50"></div>
         <div className="absolute inset-0 bg-black/10"></div>
-        <div className="relative z-10 flex items-center h-full min-h-[500px] px-8 md:px-16 lg:px-24 py-20">
+        <div className="relative z-10 flex items-center h-full min-h-[400px] px-6 md:px-12 lg:px-16 py-16">
           <div className="container mx-auto">
             <div className="text-left">
-              <h1 className="text-5xl md:text-6xl lg:text-7xl font-extrabold text-white mb-4 drop-shadow-lg">
+              <h1 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-white mb-3 drop-shadow-lg">
                 Privacy Policy
               </h1>
-              <div className="w-24 h-1 bg-gradient-to-r from-primary-400 to-primary-300 rounded-none"></div>
+              <div className="w-20 h-1 bg-gradient-to-r from-primary-400 to-primary-300 rounded-none"></div>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="container mx-auto px-4 py-16 md:py-24">
+      <div className="container mx-auto px-4 py-12 md:py-16">
         <div className="max-w-4xl mx-auto">
           <div className="prose prose-lg max-w-none">
             <ScrollSection direction="zoom" delay={0}>
@@ -43,9 +43,9 @@ const PrivacyPolicy = () => {
             </ScrollSection>
 
             <ScrollSection direction="up" delay={0}>
-              <section className="mb-12 bg-white p-8 rounded-none shadow-lg border border-gray-100 transform transition-all duration-700 hover:shadow-2xl hover:-translate-y-1">
-                <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-6 flex items-center">
-                  <span className="w-2 h-10 bg-gradient-to-b from-primary-600 to-primary-400 rounded-none mr-4"></span>
+              <section className="mb-8 bg-white p-6 rounded-none shadow-lg border border-gray-100 transform transition-all duration-700 hover:shadow-2xl hover:-translate-y-1">
+                <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-4 flex items-center">
+                  <span className="w-2 h-8 bg-gradient-to-b from-primary-600 to-primary-400 rounded-none mr-3"></span>
                   1. Introduction
                 </h2>
                 <p className="mb-4 leading-relaxed text-lg text-gray-700">
