@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { FaHandshake, FaBuilding, FaRunning, FaHeart, FaUser, FaEnvelope, FaPhone, FaBriefcase, FaCheckCircle, FaSpinner, FaMedal, FaCamera, FaUsers } from 'react-icons/fa';
+import { FaHandshake, FaBuilding, FaRunning, FaHeart, FaUser, FaEnvelope, FaPhone, FaCheckCircle, FaSpinner, FaMedal, FaCamera, FaUsers, FaWhatsapp, FaClock, FaGlobe, FaEdit } from 'react-icons/fa';
 import ScrollSection from '../components/ScrollSection';
 import CustomSelect from '../components/CustomSelect';
 import { sendVolunteerEmail, sendBulkRegistrationEmail, sendSponsorshipEmail } from '../services/emailService';
@@ -108,7 +108,7 @@ const GetInvolved = () => {
         return !emailRegex.test(value) ? 'Please enter a valid email address' : '';
       case 'mobile':
       case 'phone':
-        const phoneRegex = /^[\+]?[1-9][\d]{0,15}$/;
+        const phoneRegex = /^[+]?[1-9][\d]{0,15}$/;
         return !phoneRegex.test(value.replace(/\s/g, '')) ? 'Please enter a valid phone number' : '';
       case 'numberOfParticipants':
         return !value || isNaN(value) || parseInt(value) < 1 ? 'Please enter a valid number of participants' : '';
@@ -228,6 +228,9 @@ const GetInvolved = () => {
         break;
       case 'media':
         error = validateField('media', name, mediaForm[name]);
+        break;
+      default:
+        error = '';
         break;
     }
     setErrors({ ...errors, [name]: error });
@@ -461,10 +464,10 @@ const GetInvolved = () => {
     }
   };
   return (
-    <div className="bg-gradient-to-br from-primary-50 via-white to-primary-100 min-h-screen">
+    <div className="bg-gradient-to-br from-gray-900 via-black to-gray-900 min-h-screen">
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-br from-primary-600 via-primary-500 to-primary-700 py-12 md:py-16 lg:py-20 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary-900/20 via-transparent to-primary-800/20"></div>
+      <section className="relative bg-gradient-to-br from-gray-800 via-black to-gray-900 py-12 md:py-16 lg:py-20 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-gray-900/30 via-black/50 to-gray-800/30"></div>
         
         {/* Logo - Top Right Corner */}
         <div className="absolute top-8 right-8 z-30">
@@ -492,13 +495,13 @@ const GetInvolved = () => {
             <h1 className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-black text-white mb-4 animate-slide-up drop-shadow-2xl tracking-tight">
               <div className="flex flex-col items-center">
                 <span className="inline-block luxury-text">Get Involved</span>
-                <span className="text-lg md:text-xl lg:text-2xl xl:text-3xl font-bold mt-2 drop-shadow-lg" style={{ fontFamily: 'serif' }}>सहभागी व्हा</span>
+                <span className="text-xl md:text-2xl lg:text-3xl xl:text-4xl font-bold mt-2 drop-shadow-lg" style={{ fontFamily: 'serif' }}>सहभागी व्हा</span>
               </div>
             </h1>
             <div className="w-24 md:w-32 lg:w-36 h-1 md:h-1.5 bg-gradient-to-r from-transparent via-white/80 to-transparent mx-auto mb-4"></div>
             <p className="text-lg md:text-xl lg:text-2xl text-white/95 mb-6 max-w-3xl mx-auto leading-relaxed font-semibold drop-shadow-lg">
-              <span className="block mb-2">Be part of something extraordinary. Join us in making the marathon experience unforgettable.</span>
-              <span className="block text-base md:text-lg lg:text-xl text-white/90 font-medium" style={{ fontFamily: 'serif' }}>काहीतरी विशेष गोष्टीचा भाग व्हा. मॅरेथॉन अनुभव अविस्मरणीय बनवण्यात आमच्यासोबत सामील व्हा.</span>
+              <span className="block mb-2 text-xl md:text-2xl lg:text-3xl">Be part of something extraordinary. Join us in making the marathon experience unforgettable.</span>
+              <span className="block text-lg md:text-xl lg:text-2xl text-white/90 font-medium" style={{ fontFamily: 'serif' }}>काहीतरी विशेष गोष्टीचा भाग व्हा. मॅरेथॉन अनुभव अविस्मरणीय बनवण्यात आमच्यासोबत सामील व्हा.</span>
             </p>
           </ScrollSection>
         </div>
@@ -526,25 +529,25 @@ const GetInvolved = () => {
                       }}
                       className={`group w-full p-5 border-2 rounded-2xl text-left transition-all duration-500 transform hover:scale-105 ${
                         activeTab === option.id
-                          ? 'border-green-400 bg-gradient-to-r from-green-50 to-emerald-50 shadow-2xl scale-105'
-                          : 'border-gray-200 hover:border-green-300 hover:bg-gradient-to-r hover:from-gray-50 hover:to-green-50 hover:shadow-lg'
+                          ? 'border-green-400 bg-gradient-to-r from-gray-800 to-gray-900 shadow-2xl shadow-black/40 scale-105'
+                          : 'border-gray-700 hover:border-green-500 hover:bg-gradient-to-r hover:from-gray-800 hover:to-gray-900 hover:shadow-lg hover:shadow-black/30'
                       }`}
                     >
                       <div className="flex items-center">
                         <div className={`w-14 h-14 rounded-xl flex items-center justify-center mr-4 transition-all duration-300 ${
                           activeTab === option.id 
-                            ? 'bg-gradient-to-br from-green-500 to-emerald-600 shadow-lg' 
-                            : 'bg-gradient-to-br from-gray-400 to-gray-500 group-hover:from-green-400 group-hover:to-emerald-500'
+                            ? 'bg-gradient-to-br from-green-600 to-emerald-700 shadow-lg shadow-black/40' 
+                            : 'bg-gradient-to-br from-gray-600 to-gray-700 group-hover:from-green-500 group-hover:to-emerald-600'
                         }`}>
                           <Icon className="w-7 h-7 text-white" />
                         </div>
                         <div className="flex-1">
                           <h4 className={`text-lg font-bold mb-2 transition-colors duration-300 ${
-                            activeTab === option.id ? 'text-green-700' : 'text-gray-900 group-hover:text-green-700'
+                            activeTab === option.id ? 'text-green-400' : 'text-gray-300 group-hover:text-green-400'
                           }`}>
                             {option.title}
                           </h4>
-                          <p className="text-sm text-gray-600 leading-relaxed">
+                          <p className="text-sm text-gray-400 leading-relaxed">
                             {option.desc}
                           </p>
                         </div>
@@ -560,7 +563,7 @@ const GetInvolved = () => {
               </div>
 
               {/* Enhanced Help Section */}
-              <div className="mt-8 p-6 bg-gradient-to-br from-blue-50 to-indigo-50 border-2 border-blue-200 rounded-2xl shadow-lg relative">
+              <div className="mt-8 p-6 bg-gradient-to-br from-gray-800 to-gray-900 border-2 border-gray-700 rounded-2xl shadow-lg shadow-black/30 relative">
                 {/* Logo in help section */}
                 <div className="absolute top-2 right-2 opacity-20">
                   <img 
@@ -570,16 +573,16 @@ const GetInvolved = () => {
                   />
                 </div>
                 
-                <h4 className="text-lg font-bold text-gray-900 mb-4 flex items-center">
+                <h4 className="text-lg font-bold text-white mb-4 flex items-center">
                   <span className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center mr-3">
-                    <span className="text-white text-sm">💬</span>
+                    <FaEnvelope className="w-4 h-4 text-white" />
                   </span>
                   Need Help?
                 </h4>
                 <div className="space-y-3">
                   <a 
                     href="mailto:shubham@fitcover360.com" 
-                    className="flex items-center gap-3 text-blue-600 hover:text-blue-700 font-medium transition-colors duration-300 hover:bg-blue-100 p-2 rounded-lg"
+                    className="flex items-center gap-3 text-blue-400 hover:text-blue-300 font-medium transition-colors duration-300 hover:bg-gray-700 p-2 rounded-lg"
                   >
                     <FaEnvelope className="w-4 h-4" />
                     <span>shubham@fitcover360.com</span>
@@ -588,13 +591,13 @@ const GetInvolved = () => {
                     href="https://wa.me/919284088936" 
                     target="_blank" 
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 text-green-600 hover:text-green-700 font-medium transition-colors duration-300 hover:bg-green-100 p-2 rounded-lg"
+                    className="flex items-center gap-3 text-green-400 hover:text-green-300 font-medium transition-colors duration-300 hover:bg-gray-700 p-2 rounded-lg"
                   >
-                    <span className="text-lg">📱</span>
+                    <FaWhatsapp className="w-4 h-4" />
                     <span>WhatsApp Support</span>
                   </a>
-                  <div className="flex items-center gap-3 text-gray-600 p-2">
-                    <span className="text-lg">⏰</span>
+                  <div className="flex items-center gap-3 text-gray-400 p-2">
+                    <FaClock className="w-4 h-4" />
                     <span className="text-sm">Available 9 AM - 6 PM</span>
                   </div>
                 </div>
@@ -603,10 +606,10 @@ const GetInvolved = () => {
 
             {/* Right Side - Enhanced Application Form */}
             <div className="flex-1">
-              <div className="bg-white border-2 border-gray-200 rounded-2xl p-8 shadow-2xl relative overflow-hidden">
+              <div className="bg-gray-800 border-2 border-gray-700 rounded-2xl p-8 shadow-2xl shadow-black/40 relative overflow-hidden">
                 {/* Background Pattern */}
-                <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-green-100 to-emerald-100 rounded-full -translate-y-16 translate-x-16 opacity-50"></div>
-                <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-blue-100 to-indigo-100 rounded-full translate-y-12 -translate-x-12 opacity-50"></div>
+                <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-green-900/30 to-emerald-900/30 rounded-full -translate-y-16 translate-x-16 opacity-30"></div>
+                <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-blue-900/30 to-indigo-900/30 rounded-full translate-y-12 -translate-x-12 opacity-30"></div>
                 
                 {/* Logo Watermark */}
                 <div className="absolute top-4 right-4 opacity-10">
@@ -628,10 +631,10 @@ const GetInvolved = () => {
                         />
                       </div>
                       <div>
-                        <h3 className="text-2xl font-bold text-gray-900">
+                        <h3 className="text-3xl font-bold text-white">
                           Application Form
                         </h3>
-                        <p className="text-gray-600">
+                        <p className="text-gray-300 text-lg">
                           Please fill out the required information
                         </p>
                       </div>
@@ -639,33 +642,33 @@ const GetInvolved = () => {
                     
                     {/* Progress Indicator */}
                     <div className="flex items-center gap-2 mb-4">
-                      <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+                      <div className="flex-1 h-2 bg-gray-700 rounded-full overflow-hidden">
                         <div className="h-full bg-gradient-to-r from-green-500 to-emerald-600 rounded-full transition-all duration-500 w-1/4"></div>
                       </div>
-                      <span className="text-sm text-gray-500 font-medium">Step 1 of 1</span>
+                      <span className="text-base font-medium text-gray-400">Step 1 of 1</span>
                     </div>
                   </div>
                 {/* Enhanced Sponsor Form */}
                 {activeTab === 'sponsor' && (
                   <div className="animate-fadeIn">
                     <div className="flex items-center mb-6">
-                      <FaHandshake className="w-8 h-8 text-green-600 mr-3" />
+                      <FaHandshake className="w-10 h-10 text-green-400 mr-3" />
                       <div>
-                        <h4 className="text-2xl font-bold text-gray-900">Sponsorship Inquiry</h4>
-                        <p className="text-gray-600">Partner with us for mutual growth and brand visibility</p>
+                        <h4 className="text-3xl font-bold text-white">Sponsorship Inquiry</h4>
+                        <p className="text-gray-300 text-lg">Partner with us for mutual growth and brand visibility</p>
                       </div>
                     </div>
                     
                     {submitted ? (
-                      <div className="p-6 bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-300 rounded-2xl shadow-lg animate-bounce">
+                      <div className="p-6 bg-gradient-to-r from-green-900/50 to-emerald-900/50 border-2 border-green-600 rounded-2xl shadow-lg shadow-black/30 animate-bounce">
                         <div className="flex items-center">
-                          <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center mr-4">
+                          <div className="w-12 h-12 bg-green-600 rounded-full flex items-center justify-center mr-4">
                             <FaCheckCircle className="w-6 h-6 text-white" />
                           </div>
                           <div>
-                            <p className="text-green-800 font-bold text-xl mb-1">Thank you! 🎉</p>
-                            <p className="text-green-700 text-lg">Your sponsorship inquiry has been submitted successfully.</p>
-                            <p className="text-green-600 text-sm mt-2">We'll get back to you within 24 hours.</p>
+                            <p className="text-green-400 font-bold text-xl mb-1">Thank you! 🎉</p>
+                            <p className="text-green-300 text-lg">Your sponsorship inquiry has been submitted successfully.</p>
+                            <p className="text-green-200 text-sm mt-2">We'll get back to you within 24 hours.</p>
                           </div>
                         </div>
                       </div>
@@ -673,8 +676,8 @@ const GetInvolved = () => {
                       <form onSubmit={handleSponsorSubmit} className="space-y-6">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           <div className="group">
-                            <label className="block text-sm font-bold text-gray-700 mb-2 flex items-center">
-                              <FaBuilding className="w-4 h-4 mr-2 text-green-600" />
+                            <label className="block text-base font-bold text-gray-300 mb-2 flex items-center">
+                              <FaBuilding className="w-5 h-5 mr-2 text-green-400" />
                               Company Name *
                             </label>
                             <input
@@ -684,7 +687,7 @@ const GetInvolved = () => {
                               value={sponsorForm.companyName}
                               onChange={handleSponsorChange}
                               onBlur={handleBlur}
-                              className="w-full px-4 py-4 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base transition-all duration-300 group-hover:border-green-400 bg-gradient-to-r from-white to-gray-50"
+                              className="w-full px-4 py-4 border-2 border-gray-600 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base transition-all duration-300 group-hover:border-green-400 bg-gray-700/50 text-white placeholder-gray-400"
                               placeholder="Enter your company name"
                             />
                             {errors.companyName && touched.companyName && (
@@ -696,8 +699,8 @@ const GetInvolved = () => {
                           </div>
 
                           <div className="group">
-                            <label className="block text-sm font-bold text-gray-700 mb-2 flex items-center">
-                              <FaUser className="w-4 h-4 mr-2 text-green-600" />
+                            <label className="block text-base font-bold text-gray-300 mb-2 flex items-center">
+                              <FaUser className="w-5 h-5 mr-2 text-green-400" />
                               Contact Person *
                             </label>
                             <input
@@ -707,7 +710,7 @@ const GetInvolved = () => {
                               value={sponsorForm.contactPerson}
                               onChange={handleSponsorChange}
                               onBlur={handleBlur}
-                              className="w-full px-4 py-4 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base transition-all duration-300 group-hover:border-green-400 bg-gradient-to-r from-white to-gray-50"
+                              className="w-full px-4 py-4 border-2 border-gray-600 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base transition-all duration-300 group-hover:border-green-400 bg-gray-700/50 text-white placeholder-gray-400"
                               placeholder="Enter contact person name"
                             />
                             {errors.contactPerson && touched.contactPerson && (
@@ -721,8 +724,8 @@ const GetInvolved = () => {
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           <div className="group">
-                            <label className="block text-sm font-bold text-gray-700 mb-2 flex items-center">
-                              <FaEnvelope className="w-4 h-4 mr-2 text-green-600" />
+                            <label className="block text-base font-bold text-gray-300 mb-2 flex items-center">
+                              <FaEnvelope className="w-5 h-5 mr-2 text-green-400" />
                               Email Address *
                             </label>
                             <input
@@ -732,7 +735,7 @@ const GetInvolved = () => {
                               value={sponsorForm.email}
                               onChange={handleSponsorChange}
                               onBlur={handleBlur}
-                              className="w-full px-4 py-4 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base transition-all duration-300 group-hover:border-green-400 bg-gradient-to-r from-white to-gray-50"
+                              className="w-full px-4 py-4 border-2 border-gray-600 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base transition-all duration-300 group-hover:border-green-400 bg-gray-700/50 text-white placeholder-gray-400"
                               placeholder="Enter email address"
                             />
                             {errors.email && touched.email && (
@@ -744,8 +747,8 @@ const GetInvolved = () => {
                           </div>
 
                           <div className="group">
-                            <label className="block text-sm font-bold text-gray-700 mb-2 flex items-center">
-                              <FaPhone className="w-4 h-4 mr-2 text-green-600" />
+                            <label className="block text-base font-bold text-gray-300 mb-2 flex items-center">
+                              <FaPhone className="w-5 h-5 mr-2 text-green-400" />
                               Phone Number *
                             </label>
                             <input
@@ -755,7 +758,7 @@ const GetInvolved = () => {
                               value={sponsorForm.phone}
                               onChange={handleSponsorChange}
                               onBlur={handleBlur}
-                              className="w-full px-4 py-4 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base transition-all duration-300 group-hover:border-green-400 bg-gradient-to-r from-white to-gray-50"
+                              className="w-full px-4 py-4 border-2 border-gray-600 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base transition-all duration-300 group-hover:border-green-400 bg-gray-700/50 text-white placeholder-gray-400"
                               placeholder="Enter phone number"
                             />
                             {errors.phone && touched.phone && (
@@ -768,8 +771,8 @@ const GetInvolved = () => {
                         </div>
 
                         <div className="group">
-                          <label className="block text-sm font-bold text-gray-700 mb-2 flex items-center">
-                            <FaMedal className="w-4 h-4 mr-2 text-green-600" />
+                          <label className="block text-base font-bold text-gray-300 mb-2 flex items-center">
+                            <FaMedal className="w-5 h-5 mr-2 text-green-400" />
                             Sponsorship Level *
                           </label>
                           <div className="relative">
@@ -797,8 +800,8 @@ const GetInvolved = () => {
                         </div>
 
                         <div className="group">
-                          <label className="block text-sm font-bold text-gray-700 mb-2 flex items-center">
-                            <span className="w-4 h-4 mr-2 text-green-600">🌐</span>
+                          <label className="block text-base font-bold text-gray-300 mb-2 flex items-center">
+                            <FaGlobe className="w-5 h-5 mr-2 text-green-400" />
                             Website URL
                           </label>
                           <input
@@ -806,14 +809,14 @@ const GetInvolved = () => {
                             name="websiteUrl"
                             value={sponsorForm.websiteUrl}
                             onChange={handleSponsorChange}
-                            className="w-full px-4 py-4 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base transition-all duration-300 group-hover:border-green-400 bg-gradient-to-r from-white to-gray-50"
+                            className="w-full px-4 py-4 border-2 border-gray-600 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base transition-all duration-300 group-hover:border-green-400 bg-gray-700/50 text-white placeholder-gray-400"
                             placeholder="https://www.yourcompany.com"
                           />
                         </div>
 
                         <div className="group">
-                          <label className="block text-sm font-bold text-gray-700 mb-2 flex items-center">
-                            <span className="w-4 h-4 mr-2 text-green-600">📝</span>
+                          <label className="block text-base font-bold text-gray-300 mb-2 flex items-center">
+                            <FaEdit className="w-5 h-5 mr-2 text-green-400" />
                             Tell us about your company and sponsorship goals
                           </label>
                           <textarea
@@ -821,13 +824,13 @@ const GetInvolved = () => {
                             rows="5"
                             value={sponsorForm.companyInfo}
                             onChange={handleSponsorChange}
-                            className="w-full px-4 py-4 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base resize-none transition-all duration-300 group-hover:border-green-400 bg-gradient-to-r from-white to-gray-50"
+                            className="w-full px-4 py-4 border-2 border-gray-600 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base resize-none transition-all duration-300 group-hover:border-green-400 bg-gray-700/50 text-white placeholder-gray-400"
                             placeholder="Tell us about your company, your target audience, and what you hope to achieve through this sponsorship partnership..."
                           ></textarea>
                         </div>
 
                         {submitError && (
-                          <div className="p-4 bg-red-50 border-2 border-red-300 rounded-xl text-red-700 flex items-center animate-shake">
+                          <div className="p-4 bg-red-900/30 border-2 border-red-600 rounded-xl text-red-400 flex items-center animate-shake">
                             <span className="text-xl mr-3">❌</span>
                             <div>
                               <p className="font-bold">Submission Error</p>
@@ -839,9 +842,9 @@ const GetInvolved = () => {
                         <button
                           type="submit"
                           disabled={isSubmitting}
-                          className="w-full bg-gradient-to-r from-green-600 via-emerald-600 to-green-700 text-white px-8 py-5 rounded-xl font-bold text-lg hover:shadow-2xl transform hover:scale-105 transition-all duration-500 flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed relative overflow-hidden group"
+                          className="w-full bg-gradient-to-r from-green-700 via-emerald-700 to-green-800 text-white px-8 py-5 rounded-xl font-bold text-lg hover:shadow-2xl transform hover:scale-105 transition-all duration-500 flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed relative overflow-hidden group"
                         >
-                          <div className="absolute inset-0 bg-gradient-to-r from-green-700 via-emerald-700 to-green-800 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></div>
+                          <div className="absolute inset-0 bg-gradient-to-r from-green-800 via-emerald-800 to-green-900 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></div>
                           <div className="relative z-10 flex items-center gap-3">
                             {isSubmitting ? (
                               <>
@@ -857,8 +860,8 @@ const GetInvolved = () => {
                             )}
                           </div>
                         </button>
-
-                        <div className="text-center text-sm text-gray-500 mt-4">
+                        
+                        <div className="text-center text-base text-gray-400 mt-4">
                           <p>🔒 Your information is secure and will only be used to process your sponsorship inquiry.</p>
                         </div>
                       </form>
@@ -869,15 +872,15 @@ const GetInvolved = () => {
                 {/* Bulk Registration Form */}
                 {activeTab === 'bulk' && (
                   <div>
-                    <h4 className="text-xl font-bold text-gray-900 mb-6">Bulk Registration Request</h4>
+                    <h4 className="text-2xl font-bold text-white mb-6">Bulk Registration Request</h4>
                     
                     {submitted ? (
-                      <div className="p-4 bg-green-50 border border-green-300 rounded-lg">
+                      <div className="p-4 bg-green-900/30 border border-green-600 rounded-lg">
                         <div className="flex items-center">
-                          <FaCheckCircle className="w-6 h-6 text-green-600 mr-3" />
+                          <FaCheckCircle className="w-6 h-6 text-green-400 mr-3" />
                           <div>
-                            <p className="text-green-800 font-bold text-lg">Thank you!</p>
-                            <p className="text-green-700">Your bulk registration request has been submitted successfully.</p>
+                            <p className="text-green-400 font-bold text-lg">Thank you!</p>
+                            <p className="text-green-300">Your bulk registration request has been submitted successfully.</p>
                           </div>
                         </div>
                       </div>
@@ -885,7 +888,7 @@ const GetInvolved = () => {
                       <form onSubmit={handleBulkSubmit} className="space-y-6">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                            <label className="block text-base font-bold text-gray-300 mb-2">
                               Contact Person Name *
                             </label>
                             <input
@@ -895,7 +898,7 @@ const GetInvolved = () => {
                               value={bulkForm.contactPersonName}
                               onChange={handleBulkChange}
                               onBlur={handleBlur}
-                              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base"
+                              className="w-full px-4 py-3 border border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base text-white bg-gray-700/50 placeholder-gray-400"
                               placeholder="Contact Person Name"
                             />
                             {errors.contactPersonName && touched.contactPersonName && (
@@ -904,7 +907,7 @@ const GetInvolved = () => {
                           </div>
 
                           <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                            <label className="block text-base font-bold text-gray-300 mb-2">
                               Designation *
                             </label>
                             <input
@@ -914,7 +917,7 @@ const GetInvolved = () => {
                               value={bulkForm.designation}
                               onChange={handleBulkChange}
                               onBlur={handleBlur}
-                              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base"
+                              className="w-full px-4 py-3 border border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base text-white bg-gray-700/50 placeholder-gray-400"
                               placeholder="Designation"
                             />
                             {errors.designation && touched.designation && (
@@ -925,7 +928,7 @@ const GetInvolved = () => {
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                            <label className="block text-base font-bold text-gray-300 mb-2">
                               Mobile Number *
                             </label>
                             <input
@@ -935,7 +938,7 @@ const GetInvolved = () => {
                               value={bulkForm.mobile}
                               onChange={handleBulkChange}
                               onBlur={handleBlur}
-                              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base"
+                              className="w-full px-4 py-3 border border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base text-white bg-gray-700/50 placeholder-gray-400"
                               placeholder="Mobile Number"
                             />
                             {errors.mobile && touched.mobile && (
@@ -944,7 +947,7 @@ const GetInvolved = () => {
                           </div>
 
                           <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                            <label className="block text-base font-bold text-gray-300 mb-2">
                               Email Address *
                             </label>
                             <input
@@ -954,7 +957,7 @@ const GetInvolved = () => {
                               value={bulkForm.email}
                               onChange={handleBulkChange}
                               onBlur={handleBlur}
-                              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base"
+                              className="w-full px-4 py-3 border border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base text-white bg-gray-700/50 placeholder-gray-400"
                               placeholder="Email Address"
                             />
                             {errors.email && touched.email && (
@@ -965,7 +968,7 @@ const GetInvolved = () => {
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                            <label className="block text-base font-bold text-gray-300 mb-2">
                               Number of Participants *
                             </label>
                             <input
@@ -976,7 +979,7 @@ const GetInvolved = () => {
                               value={bulkForm.numberOfParticipants}
                               onChange={handleBulkChange}
                               onBlur={handleBlur}
-                              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base"
+                              className="w-full px-4 py-3 border border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base text-white bg-gray-700/50 placeholder-gray-400"
                               placeholder="Number of Participants"
                             />
                             {errors.numberOfParticipants && touched.numberOfParticipants && (
@@ -985,7 +988,7 @@ const GetInvolved = () => {
                           </div>
 
                           <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                            <label className="block text-base font-bold text-gray-300 mb-2">
                               Organization Name *
                             </label>
                             <input
@@ -995,7 +998,7 @@ const GetInvolved = () => {
                               value={bulkForm.organizationName}
                               onChange={handleBulkChange}
                               onBlur={handleBlur}
-                              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base"
+                              className="w-full px-4 py-3 border border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base text-white bg-gray-700/50 placeholder-gray-400"
                               placeholder="Organization Name"
                             />
                             {errors.organizationName && touched.organizationName && (
@@ -1005,7 +1008,7 @@ const GetInvolved = () => {
                         </div>
 
                         <div>
-                          <label className="block text-sm font-bold text-gray-700 mb-2">
+                          <label className="block text-base font-bold text-gray-300 mb-2">
                             Additional Requirements
                           </label>
                           <textarea
@@ -1013,13 +1016,13 @@ const GetInvolved = () => {
                             rows="4"
                             value={bulkForm.additionalRequirements}
                             onChange={handleBulkChange}
-                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base resize-none"
+                            className="w-full px-4 py-3 border border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base resize-none text-white bg-gray-700/50 placeholder-gray-400"
                             placeholder="Any additional requirements or special requests..."
                           ></textarea>
                         </div>
 
                         {submitError && (
-                          <div className="p-3 bg-red-50 border border-red-300 rounded text-red-700 text-sm">
+                          <div className="p-3 bg-red-900/30 border border-red-600 rounded text-red-400 text-sm">
                             {submitError}
                           </div>
                         )}
@@ -1027,7 +1030,7 @@ const GetInvolved = () => {
                         <button
                           type="submit"
                           disabled={isSubmitting}
-                          className="w-full bg-gradient-to-r from-green-600 to-green-700 text-white px-6 py-4 rounded-lg font-bold text-lg hover:shadow-lg transform hover:scale-105 transition-all duration-300 flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="w-full bg-gradient-to-r from-green-700 to-green-800 text-white px-6 py-4 rounded-lg font-bold text-lg hover:shadow-lg transform hover:scale-105 transition-all duration-300 flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           {isSubmitting ? (
                             <>
@@ -1049,15 +1052,15 @@ const GetInvolved = () => {
                 {/* Pacer Form */}
                 {activeTab === 'pacer' && (
                   <div>
-                    <h4 className="text-xl font-bold text-gray-900 mb-6">Join us as Pacers</h4>
+                    <h4 className="text-2xl font-bold text-white mb-6">Join us as Pacers</h4>
                     
                     {submitted ? (
-                      <div className="p-4 bg-green-50 border border-green-300 rounded-lg">
+                      <div className="p-4 bg-green-900/30 border border-green-600 rounded-lg">
                         <div className="flex items-center">
-                          <FaCheckCircle className="w-6 h-6 text-green-600 mr-3" />
+                          <FaCheckCircle className="w-6 h-6 text-green-400 mr-3" />
                           <div>
-                            <p className="text-green-800 font-bold text-lg">Thank you!</p>
-                            <p className="text-green-700">Your pacer application has been submitted successfully.</p>
+                            <p className="text-green-400 font-bold text-lg">Thank you!</p>
+                            <p className="text-green-300">Your pacer application has been submitted successfully.</p>
                           </div>
                         </div>
                       </div>
@@ -1065,7 +1068,7 @@ const GetInvolved = () => {
                       <form onSubmit={handlePacerSubmit} className="space-y-6">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                            <label className="block text-base font-bold text-gray-300 mb-2">
                               Name *
                             </label>
                             <input
@@ -1075,7 +1078,7 @@ const GetInvolved = () => {
                               value={pacerForm.name}
                               onChange={handlePacerChange}
                               onBlur={handleBlur}
-                              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base"
+                              className="w-full px-4 py-3 border border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base text-white bg-gray-700/50 placeholder-gray-400"
                               placeholder="Full Name"
                             />
                             {errors.name && touched.name && (
@@ -1084,7 +1087,7 @@ const GetInvolved = () => {
                           </div>
 
                           <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                            <label className="block text-base font-bold text-gray-300 mb-2">
                               Email Address *
                             </label>
                             <input
@@ -1094,7 +1097,7 @@ const GetInvolved = () => {
                               value={pacerForm.email}
                               onChange={handlePacerChange}
                               onBlur={handleBlur}
-                              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base"
+                              className="w-full px-4 py-3 border border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base text-white bg-gray-700/50 placeholder-gray-400"
                               placeholder="Email Address"
                             />
                             {errors.email && touched.email && (
@@ -1105,7 +1108,7 @@ const GetInvolved = () => {
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                            <label className="block text-base font-bold text-gray-300 mb-2">
                               Mobile Number *
                             </label>
                             <input
@@ -1115,7 +1118,7 @@ const GetInvolved = () => {
                               value={pacerForm.mobile}
                               onChange={handlePacerChange}
                               onBlur={handleBlur}
-                              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base"
+                              className="w-full px-4 py-3 border border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base text-white bg-gray-700/50 placeholder-gray-400"
                               placeholder="Mobile Number"
                             />
                             {errors.mobile && touched.mobile && (
@@ -1124,7 +1127,7 @@ const GetInvolved = () => {
                           </div>
 
                           <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                            <label className="block text-base font-bold text-gray-300 mb-2">
                               Role Preference *
                             </label>
                             <CustomSelect
@@ -1146,7 +1149,7 @@ const GetInvolved = () => {
                         </div>
 
                         <div>
-                          <label className="block text-sm font-bold text-gray-700 mb-2">
+                          <label className="block text-base font-bold text-gray-300 mb-2">
                             Running Experience & Why You Want to Join *
                           </label>
                           <textarea
@@ -1156,7 +1159,7 @@ const GetInvolved = () => {
                             value={pacerForm.runningExperience}
                             onChange={handlePacerChange}
                             onBlur={handleBlur}
-                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base resize-none"
+                            className="w-full px-4 py-3 border border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base resize-none text-white bg-gray-700/50 placeholder-gray-400"
                             placeholder="Tell us about your running experience and why you want to join as a pacer..."
                           ></textarea>
                           {errors.runningExperience && touched.runningExperience && (
@@ -1165,7 +1168,7 @@ const GetInvolved = () => {
                         </div>
 
                         {submitError && (
-                          <div className="p-3 bg-red-50 border border-red-300 rounded text-red-700 text-sm">
+                          <div className="p-3 bg-red-900/30 border border-red-600 rounded text-red-400 text-sm">
                             {submitError}
                           </div>
                         )}
@@ -1173,7 +1176,7 @@ const GetInvolved = () => {
                         <button
                           type="submit"
                           disabled={isSubmitting}
-                          className="w-full bg-gradient-to-r from-green-600 to-green-700 text-white px-6 py-4 rounded-lg font-bold text-lg hover:shadow-lg transform hover:scale-105 transition-all duration-300 flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="w-full bg-gradient-to-r from-green-700 to-green-800 text-white px-6 py-4 rounded-lg font-bold text-lg hover:shadow-lg transform hover:scale-105 transition-all duration-300 flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           {isSubmitting ? (
                             <>
@@ -1195,15 +1198,15 @@ const GetInvolved = () => {
                 {/* Volunteer Form */}
                 {activeTab === 'volunteer' && (
                   <div>
-                    <h4 className="text-xl font-bold text-gray-900 mb-6">Volunteer Registration</h4>
+                    <h4 className="text-2xl font-bold text-white mb-6">Volunteer Registration</h4>
                     
                     {submitted ? (
-                      <div className="p-4 bg-green-50 border border-green-300 rounded-lg">
+                      <div className="p-4 bg-green-900/30 border border-green-600 rounded-lg">
                         <div className="flex items-center">
-                          <FaCheckCircle className="w-6 h-6 text-green-600 mr-3" />
+                          <FaCheckCircle className="w-6 h-6 text-green-400 mr-3" />
                           <div>
-                            <p className="text-green-800 font-bold text-lg">Thank you!</p>
-                            <p className="text-green-700">Your volunteer application has been submitted successfully.</p>
+                            <p className="text-green-400 font-bold text-lg">Thank you!</p>
+                            <p className="text-green-300">Your volunteer application has been submitted successfully.</p>
                           </div>
                         </div>
                       </div>
@@ -1211,7 +1214,7 @@ const GetInvolved = () => {
                       <form onSubmit={handleVolunteerSubmit} className="space-y-6">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                            <label className="block text-base font-bold text-gray-300 mb-2">
                               Name *
                             </label>
                             <input
@@ -1221,7 +1224,7 @@ const GetInvolved = () => {
                               value={volunteerForm.name}
                               onChange={handleVolunteerChange}
                               onBlur={handleBlur}
-                              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base"
+                              className="w-full px-4 py-3 border border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base text-white bg-gray-700/50 placeholder-gray-400"
                               placeholder="Full Name"
                             />
                             {errors.name && touched.name && (
@@ -1230,7 +1233,7 @@ const GetInvolved = () => {
                           </div>
 
                           <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                            <label className="block text-base font-bold text-gray-300 mb-2">
                               Email Address *
                             </label>
                             <input
@@ -1240,7 +1243,7 @@ const GetInvolved = () => {
                               value={volunteerForm.email}
                               onChange={handleVolunteerChange}
                               onBlur={handleBlur}
-                              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base"
+                              className="w-full px-4 py-3 border border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base text-white bg-gray-700/50 placeholder-gray-400"
                               placeholder="Email Address"
                             />
                             {errors.email && touched.email && (
@@ -1251,7 +1254,7 @@ const GetInvolved = () => {
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                            <label className="block text-base font-bold text-gray-300 mb-2">
                               Mobile Number *
                             </label>
                             <input
@@ -1261,7 +1264,7 @@ const GetInvolved = () => {
                               value={volunteerForm.mobile}
                               onChange={handleVolunteerChange}
                               onBlur={handleBlur}
-                              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base"
+                              className="w-full px-4 py-3 border border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base text-white bg-gray-700/50 placeholder-gray-400"
                               placeholder="Mobile Number"
                             />
                             {errors.mobile && touched.mobile && (
@@ -1270,7 +1273,7 @@ const GetInvolved = () => {
                           </div>
 
                           <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                            <label className="block text-base font-bold text-gray-300 mb-2">
                               Preferred Area *
                             </label>
                             <CustomSelect
@@ -1297,7 +1300,7 @@ const GetInvolved = () => {
                         </div>
 
                         <div>
-                          <label className="block text-sm font-bold text-gray-700 mb-2">
+                          <label className="block text-base font-bold text-gray-300 mb-2">
                             Why do you want to volunteer? *
                           </label>
                           <textarea
@@ -1307,7 +1310,7 @@ const GetInvolved = () => {
                             value={volunteerForm.whyVolunteer}
                             onChange={handleVolunteerChange}
                             onBlur={handleBlur}
-                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base resize-none"
+                            className="w-full px-4 py-3 border border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base resize-none text-white bg-gray-700/50 placeholder-gray-400"
                             placeholder="Tell us why you want to volunteer..."
                           ></textarea>
                           {errors.whyVolunteer && touched.whyVolunteer && (
@@ -1316,7 +1319,7 @@ const GetInvolved = () => {
                         </div>
 
                         {submitError && (
-                          <div className="p-3 bg-red-50 border border-red-300 rounded text-red-700 text-sm">
+                          <div className="p-3 bg-red-900/30 border border-red-600 rounded text-red-400 text-sm">
                             {submitError}
                           </div>
                         )}
@@ -1324,7 +1327,7 @@ const GetInvolved = () => {
                         <button
                           type="submit"
                           disabled={isSubmitting}
-                          className="w-full bg-gradient-to-r from-green-600 to-green-700 text-white px-6 py-4 rounded-lg font-bold text-lg hover:shadow-lg transform hover:scale-105 transition-all duration-300 flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="w-full bg-gradient-to-r from-green-700 to-green-800 text-white px-6 py-4 rounded-lg font-bold text-lg hover:shadow-lg transform hover:scale-105 transition-all duration-300 flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           {isSubmitting ? (
                             <>
@@ -1346,15 +1349,15 @@ const GetInvolved = () => {
                 {/* Media Partner Form */}
                 {activeTab === 'media' && (
                   <div>
-                    <h4 className="text-xl font-bold text-gray-900 mb-6">Media Partner Registration</h4>
+                    <h4 className="text-2xl font-bold text-white mb-6">Media Partner Registration</h4>
                     
                     {submitted ? (
-                      <div className="p-4 bg-green-50 border border-green-300 rounded-lg">
+                      <div className="p-4 bg-green-900/30 border border-green-600 rounded-lg">
                         <div className="flex items-center">
-                          <FaCheckCircle className="w-6 h-6 text-green-600 mr-3" />
+                          <FaCheckCircle className="w-6 h-6 text-green-400 mr-3" />
                           <div>
-                            <p className="text-green-800 font-bold text-lg">Thank you!</p>
-                            <p className="text-green-700">Your media partner application has been submitted successfully.</p>
+                            <p className="text-green-400 font-bold text-lg">Thank you!</p>
+                            <p className="text-green-300">Your media partner application has been submitted successfully.</p>
                           </div>
                         </div>
                       </div>
@@ -1362,7 +1365,7 @@ const GetInvolved = () => {
                       <form onSubmit={handleMediaSubmit} className="space-y-6">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                            <label className="block text-base font-bold text-gray-300 mb-2">
                               Name *
                             </label>
                             <input
@@ -1372,7 +1375,7 @@ const GetInvolved = () => {
                               value={mediaForm.name}
                               onChange={handleMediaChange}
                               onBlur={handleBlur}
-                              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base"
+                              className="w-full px-4 py-3 border border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base text-white bg-gray-700/50 placeholder-gray-400"
                               placeholder="Full Name"
                             />
                             {errors.name && touched.name && (
@@ -1381,7 +1384,7 @@ const GetInvolved = () => {
                           </div>
 
                           <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                            <label className="block text-base font-bold text-gray-300 mb-2">
                               Email Address *
                             </label>
                             <input
@@ -1391,7 +1394,7 @@ const GetInvolved = () => {
                               value={mediaForm.email}
                               onChange={handleMediaChange}
                               onBlur={handleBlur}
-                              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base"
+                              className="w-full px-4 py-3 border border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base text-white bg-gray-700/50 placeholder-gray-400"
                               placeholder="Email Address"
                             />
                             {errors.email && touched.email && (
@@ -1402,7 +1405,7 @@ const GetInvolved = () => {
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                            <label className="block text-base font-bold text-gray-300 mb-2">
                               Mobile Number *
                             </label>
                             <input
@@ -1412,7 +1415,7 @@ const GetInvolved = () => {
                               value={mediaForm.mobile}
                               onChange={handleMediaChange}
                               onBlur={handleBlur}
-                              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base"
+                              className="w-full px-4 py-3 border border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base text-white bg-gray-700/50 placeholder-gray-400"
                               placeholder="Mobile Number"
                             />
                             {errors.mobile && touched.mobile && (
@@ -1421,7 +1424,7 @@ const GetInvolved = () => {
                           </div>
 
                           <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                            <label className="block text-base font-bold text-gray-300 mb-2">
                               Media Type *
                             </label>
                             <CustomSelect
@@ -1447,7 +1450,7 @@ const GetInvolved = () => {
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                            <label className="block text-base font-bold text-gray-300 mb-2">
                               Organization/Company
                             </label>
                             <input
@@ -1455,13 +1458,13 @@ const GetInvolved = () => {
                               name="organization"
                               value={mediaForm.organization}
                               onChange={handleMediaChange}
-                              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base"
+                              className="w-full px-4 py-3 border border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base text-white bg-gray-700/50 placeholder-gray-400"
                               placeholder="Organization/Company Name"
                             />
                           </div>
 
                           <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">
+                            <label className="block text-base font-bold text-gray-300 mb-2">
                               Equipment Available
                             </label>
                             <input
@@ -1469,14 +1472,14 @@ const GetInvolved = () => {
                               name="equipment"
                               value={mediaForm.equipment}
                               onChange={handleMediaChange}
-                              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base"
+                              className="w-full px-4 py-3 border border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base text-white bg-gray-700/50 placeholder-gray-400"
                               placeholder="Camera, Drone, etc."
                             />
                           </div>
                         </div>
 
                         <div>
-                          <label className="block text-sm font-bold text-gray-700 mb-2">
+                          <label className="block text-base font-bold text-gray-300 mb-2">
                             Experience & Portfolio *
                           </label>
                           <textarea
@@ -1486,7 +1489,7 @@ const GetInvolved = () => {
                             value={mediaForm.experience}
                             onChange={handleMediaChange}
                             onBlur={handleBlur}
-                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base resize-none"
+                            className="w-full px-4 py-3 border border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-base resize-none text-white bg-gray-700/50 placeholder-gray-400"
                             placeholder="Tell us about your media experience and provide portfolio links..."
                           ></textarea>
                           {errors.experience && touched.experience && (
@@ -1495,7 +1498,7 @@ const GetInvolved = () => {
                         </div>
 
                         {submitError && (
-                          <div className="p-3 bg-red-50 border border-red-300 rounded text-red-700 text-sm">
+                          <div className="p-3 bg-red-900/30 border border-red-600 rounded text-red-400 text-sm">
                             {submitError}
                           </div>
                         )}
@@ -1503,7 +1506,7 @@ const GetInvolved = () => {
                         <button
                           type="submit"
                           disabled={isSubmitting}
-                          className="w-full bg-gradient-to-r from-green-600 to-green-700 text-white px-6 py-4 rounded-lg font-bold text-lg hover:shadow-lg transform hover:scale-105 transition-all duration-300 flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="w-full bg-gradient-to-r from-green-700 to-green-800 text-white px-6 py-4 rounded-lg font-bold text-lg hover:shadow-lg transform hover:scale-105 transition-all duration-300 flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           {isSubmitting ? (
                             <>

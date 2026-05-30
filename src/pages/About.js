@@ -182,7 +182,7 @@ const About = () => {
                   </div>
                   <h3 className="text-3xl font-black text-gray-900">Vision</h3>
                 </div>
-                <p className="text-gray-700 leading-relaxed text-lg">
+                <p className="text-gray-700 leading-relaxed text-xl md:text-2xl">
                   At Fit Cover 360, we believe that every person deserves to build and cover their fitness from a 360-degree perspective. Our mission is to inspire and guide individuals to achieve all-around health, addressing not just exercise but nutrition, mental well-being, and overall lifestyle choices. We aim to create a community where everyone can achieve sustainable fitness goals and embrace a healthier lifestyle.
                 </p>
               </div>
@@ -196,21 +196,21 @@ const About = () => {
                   </div>
                   <h3 className="text-3xl font-black text-gray-900">Mission</h3>
                 </div>
-                <p className="text-gray-700 leading-relaxed text-lg mb-6">
+                <p className="text-gray-700 leading-relaxed text-xl md:text-2xl mb-6">
                   To inspire and guide individuals to achieve all-around health, addressing not just exercise but nutrition, mental well-being, and overall lifestyle choices. We aim to create a community where everyone can achieve sustainable fitness goals and embrace a healthier lifestyle.
                 </p>
                 <ul className="space-y-3 text-gray-600">
                   <li className="flex items-start">
-                    <FaChartLine className="text-green-500 mt-1 mr-3 flex-shrink-0" />
-                    <span>360-degree fitness approach covering all aspects of health</span>
+                    <FaChartLine className="text-green-500 mt-1 mr-3 flex-shrink-0 text-lg" />
+                    <span className="text-lg md:text-xl">360-degree fitness approach covering all aspects of health</span>
                   </li>
                   <li className="flex items-start">
-                    <FaUsers className="text-green-500 mt-1 mr-3 flex-shrink-0" />
-                    <span>Building supportive fitness communities</span>
+                    <FaUsers className="text-green-500 mt-1 mr-3 flex-shrink-0 text-lg" />
+                    <span className="text-lg md:text-xl">Building supportive fitness communities</span>
                   </li>
                   <li className="flex items-start">
-                    <FaAward className="text-green-500 mt-1 mr-3 flex-shrink-0" />
-                    <span>Sustainable lifestyle transformation</span>
+                    <FaAward className="text-green-500 mt-1 mr-3 flex-shrink-0 text-lg" />
+                    <span className="text-lg md:text-xl">Sustainable lifestyle transformation</span>
                   </li>
                 </ul>
               </div>
@@ -258,10 +258,10 @@ const About = () => {
                 <h3 className="text-3xl md:text-4xl font-black text-gray-900 mb-6">
                   Building Communities Through Running
                 </h3>
-                <p className="text-gray-700 leading-relaxed text-lg">
+                <p className="text-gray-700 leading-relaxed text-xl md:text-2xl">
                   For over a decade, Fitcover360 has been at the forefront of organizing world-class marathon events across Maharashtra. Our commitment to excellence and attention to detail has made us the trusted partner for runners and organizers alike.
                 </p>
-                <p className="text-gray-700 leading-relaxed text-lg">
+                <p className="text-gray-700 leading-relaxed text-xl md:text-2xl">
                   Every marathon we organize is more than just a race—it's a celebration of human spirit, determination, and community. From amateur runners taking their first steps to seasoned athletes chasing personal bests, we create experiences that inspire and transform.
                 </p>
                 
@@ -341,7 +341,7 @@ const About = () => {
               
               <div className="w-32 h-1 bg-gradient-to-r from-transparent via-yellow-400 to-transparent mx-auto mb-8"></div>
               
-              <p className="text-xl md:text-2xl text-gray-200 mb-12 leading-relaxed font-medium max-w-4xl mx-auto">
+              <p className="text-2xl md:text-3xl text-gray-200 mb-12 leading-relaxed font-medium max-w-4xl mx-auto">
                 Partner with Fitcover360 for professional event management services that deliver exceptional results. 
                 From concept to execution, we ensure your marathon event exceeds expectations.
               </p>
@@ -369,18 +369,18 @@ const About = () => {
               <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
                 <div className="bg-white/15 backdrop-blur-xl rounded-lg p-6 border border-white/30 shadow-xl">
                   <div className="text-yellow-400 text-2xl mb-2">📧</div>
-                  <div className="text-white font-bold mb-1">Email Us</div>
-                  <div className="text-gray-300 text-sm">shubham@fitcover360.com</div>
+                  <div className="text-white font-bold mb-1 text-lg">Email Us</div>
+                  <div className="text-gray-300 text-base md:text-lg">shubham@fitcover360.com</div>
                 </div>
                 <div className="bg-white/15 backdrop-blur-xl rounded-lg p-6 border border-white/30 shadow-xl">
                   <div className="text-yellow-400 text-2xl mb-2">📞</div>
-                  <div className="text-white font-bold mb-1">Call Us</div>
-                  <div className="text-gray-300 text-sm">+91 9284088936</div>
+                  <div className="text-white font-bold mb-1 text-lg">Call Us</div>
+                  <div className="text-gray-300 text-base md:text-lg">+91 9284088936</div>
                 </div>
                 <div className="bg-white/15 backdrop-blur-xl rounded-lg p-6 border border-white/30 shadow-xl">
                   <div className="text-yellow-400 text-2xl mb-2">📍</div>
-                  <div className="text-white font-bold mb-1">Visit Us</div>
-                  <div className="text-gray-300 text-sm">Pune, Maharashtra</div>
+                  <div className="text-white font-bold mb-1 text-lg">Visit Us</div>
+                  <div className="text-gray-300 text-base md:text-lg">Pune, Maharashtra</div>
                 </div>
               </div>
             </div>

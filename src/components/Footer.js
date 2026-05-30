@@ -8,8 +8,7 @@ import {
   FaTwitter, 
   FaInstagram, 
   FaLinkedinIn,
-  FaYoutube,
-  FaWhatsapp
+  FaYoutube
 } from 'react-icons/fa';
 
 const Footer = () => {
@@ -34,23 +33,23 @@ const Footer = () => {
                 className="h-20 w-auto mb-6 drop-shadow-2xl"
               />
             </div>
-            <p className="text-gray-400 leading-relaxed text-sm">
+            <p className="text-gray-400 leading-relaxed text-base md:text-lg">
               A Marathon is an event, where we meet and learn that people who are changing the world are not someone who are from out of this world.
             </p>
             
             {/* Quick Links - Below About */}
             <div className="mt-6">
-              <h4 className="text-white font-bold text-sm mb-3 uppercase">Quick Links</h4>
+              <h4 className="text-white font-bold text-base md:text-lg mb-3 uppercase">Quick Links</h4>
               <div className="flex flex-wrap gap-3">
-                <Link to="/" className="text-gray-400 hover:text-yellow-400 transition-colors text-sm">Home</Link>
+                <Link to="/" className="text-gray-400 hover:text-yellow-400 transition-colors text-base md:text-lg">Home</Link>
                 <span className="text-gray-600">•</span>
-                <Link to="/about" className="text-gray-400 hover:text-yellow-400 transition-colors text-sm">About</Link>
+                <Link to="/about" className="text-gray-400 hover:text-yellow-400 transition-colors text-base md:text-lg">About</Link>
                 <span className="text-gray-600">•</span>
-                <Link to="/gallery" className="text-gray-400 hover:text-yellow-400 transition-colors text-sm">Gallery</Link>
+                <Link to="/gallery" className="text-gray-400 hover:text-yellow-400 transition-colors text-base md:text-lg">Gallery</Link>
                 <span className="text-gray-600">•</span>
-                <Link to="/get-involved" className="text-gray-400 hover:text-yellow-400 transition-colors text-sm">Get Involved</Link>
+                <Link to="/get-involved" className="text-gray-400 hover:text-yellow-400 transition-colors text-base md:text-lg">Get Involved</Link>
                 <span className="text-gray-600">•</span>
-                <Link to="/contact" className="text-gray-400 hover:text-yellow-400 transition-colors text-sm">Contact</Link>
+                <Link to="/contact" className="text-gray-400 hover:text-yellow-400 transition-colors text-base md:text-lg">Contact</Link>
               </div>
             </div>
           </div>
@@ -60,7 +59,7 @@ const Footer = () => {
             <h3 className="text-white font-bold text-xl mb-6 uppercase">
               <span className="border-b-2 border-yellow-400 pb-2">Contact Details</span>
             </h3>
-            <ul className="space-y-4 text-sm">
+            <ul className="space-y-4 text-base md:text-lg">
               <li className="flex items-start">
                 <FaPhone className="w-4 h-4 mt-1 mr-3 flex-shrink-0 text-yellow-400" />
                 <a href="tel:+919284088936" className="text-gray-300 hover:text-yellow-400 transition-colors">+ 91 9284088936</a>
@@ -83,7 +82,7 @@ const Footer = () => {
             <h3 className="text-white font-bold text-xl mb-6 uppercase">
               <span className="border-b-2 border-yellow-400 pb-2">Customer Support</span>
             </h3>
-            <ul className="space-y-3 text-sm text-gray-300">
+            <ul className="space-y-3 text-base md:text-lg text-gray-300">
               <li className="font-bold text-yellow-400">FITCOVER360</li>
               <li>Working Days: Monday - Friday</li>
               <li>Business Hours: 10 AM - 5 PM</li>
@@ -125,13 +124,16 @@ const Footer = () => {
             </div>
             
             {/* Copyright & Links - Center on Mobile, Right on Desktop */}
-            <div className="text-sm text-gray-400 text-center lg:ml-[180px]">
+            <div className="text-sm md:text-base text-gray-400 text-center lg:ml-[180px]">
               <p className="mb-2">&copy; {new Date().getFullYear()} Pune Half Marathon. Organized by <span className="text-yellow-400 font-bold">Fitcover360</span></p>
-              <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 justify-center items-center">
-                <Link to="/privacy-policy" className="hover:text-yellow-400 transition-colors">Privacy Policy</Link>
+              <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 justify-center items-center mb-2">
+                <Link to="/privacy-policy" className="hover:text-yellow-400 transition-colors text-sm md:text-base">Privacy Policy</Link>
                 <span className="hidden sm:inline text-gray-600">•</span>
-                <Link to="/terms-and-conditions" className="hover:text-yellow-400 transition-colors">Terms & Conditions</Link>
+                <Link to="/terms-and-conditions" className="hover:text-yellow-400 transition-colors text-sm md:text-base">Terms & Conditions</Link>
               </div>
+              <p className="text-xs md:text-base text-gray-500">
+                Developed & Designed By <a href="https://xtendonline.com" target="_blank" rel="noopener noreferrer" className="text-yellow-400 hover:text-yellow-300 transition-colors font-semibold">XtendOnline</a>
+              </p>
             </div>
           </div>
         </div>

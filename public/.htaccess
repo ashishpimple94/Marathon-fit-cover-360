@@ -1,0 +1,7 @@
+Options -MultiViews
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_URI} !^/[0-9]+\..+\/[0-9]+$
+RewriteCond %{REQUEST_URI} !^/[0-9]+\..+\/[0-9]+\/[0-9]+$
+RewriteRule ^(.*)$ /index.html [QSA,L]

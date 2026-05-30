@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { FaTimes, FaChevronLeft, FaChevronRight, FaExpand, FaHeart, FaShare } from 'react-icons/fa';
 import ScrollSection from '../components/ScrollSection';
 
@@ -9,8 +9,7 @@ const Gallery = () => {
   const [isLoading, setIsLoading] = useState(true);
 
   // Gallery images from public/images folder
-  const galleryImages = [
-
+  const galleryImages = useMemo(() => [
     { src: '/images/5.jpg', alt: 'Marathon Event 2', category: 'Events' },
     { src: '/images/6.jpg', alt: 'Marathon Event 3', category: 'Events' },
     { src: '/images/7.jpg', alt: 'Marathon Event 4', category: 'Events' },
@@ -19,7 +18,7 @@ const Gallery = () => {
     { src: '/images/20.jpg', alt: 'Marathon Event 17', category: 'Events' },
     { src: '/images/21.jpg', alt: 'Marathon Event 18', category: 'Events' },
     { src: '/images/22.jpg', alt: 'Marathon Event 19', category: 'Events' },
-  ];
+  ], []);
 
   const categories = ['All', 'Events', 'About', 'Hero'];
   
@@ -38,42 +37,42 @@ const Gallery = () => {
     setCurrentIndex(actualIndex);
   };
 
-  const closeLightbox = () => {
+  const closeLightbox = useCallback(() => {
     setSelectedImage(null);
-  };
+  }, []);
 
-  const nextImage = () => {
+  const nextImage = useCallback(() => {
     const nextIndex = (currentIndex + 1) % galleryImages.length;
     setCurrentIndex(nextIndex);
     setSelectedImage(galleryImages[nextIndex]);
-  };
+  }, [currentIndex, galleryImages]);
 
-  const prevImage = () => {
+  const prevImage = useCallback(() => {
     const prevIndex = currentIndex === 0 ? galleryImages.length - 1 : currentIndex - 1;
     setCurrentIndex(prevIndex);
     setSelectedImage(galleryImages[prevIndex]);
-  };
-
-  const handleKeyPress = (e) => {
-    if (e.key === 'Escape') closeLightbox();
-    if (e.key === 'ArrowRight') nextImage();
-    if (e.key === 'ArrowLeft') prevImage();
-  };
+  }, [currentIndex, galleryImages]);
 
   useEffect(() => {
+    const handleKeyPressCallback = (e) => {
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowRight') nextImage();
+      if (e.key === 'ArrowLeft') prevImage();
+    };
+
     if (selectedImage) {
-      document.addEventListener('keydown', handleKeyPress);
+      document.addEventListener('keydown', handleKeyPressCallback);
       document.body.style.overflow = 'hidden';
     } else {
-      document.removeEventListener('keydown', handleKeyPress);
+      document.removeEventListener('keydown', handleKeyPressCallback);
       document.body.style.overflow = 'unset';
     }
 
     return () => {
-      document.removeEventListener('keydown', handleKeyPress);
+      document.removeEventListener('keydown', handleKeyPressCallback);
       document.body.style.overflow = 'unset';
     };
-  }, [selectedImage, currentIndex]);
+  }, [selectedImage, currentIndex, nextImage, prevImage, closeLightbox]);
 
   if (isLoading) {
     return (
@@ -176,9 +175,9 @@ const Gallery = () => {
       <section className="container mx-auto px-4 py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {filteredImages.map((image, index) => (
-            <ScrollSection key={index} direction={index % 2 === 0 ? 'left' : 'right'} delay={index * 50} once={true}>
+            <ScrollSection key={index} direction={index % 2 === 0 ? 'left' : 'right'} delay={index * 100} once={true}>
               <div
-                className="group relative overflow-hidden bg-gray-900 cursor-pointer rounded-xl shadow-xl hover:shadow-2xl transition-all duration-500"
+                className="group relative overflow-hidden bg-gray-900 cursor-pointer rounded-xl shadow-xl hover:shadow-2xl transition-all duration-300"
                 onClick={() => openLightbox(image, index)}
                 style={{ willChange: 'transform', backfaceVisibility: 'hidden' }}
               >
@@ -186,11 +185,14 @@ const Gallery = () => {
                 <img
                   src={image.src}
                   alt={image.alt}
-                  className="w-full h-full object-contain transition-all duration-700 group-hover:scale-110"
+                  className="w-full h-full object-contain transition-transform duration-500 ease-out group-hover:scale-105"
                   style={{ 
-                    imageRendering: 'crisp-edges',
-                    filter: 'brightness(0.95) contrast(1.1) saturate(1.05)'
+                    imageRendering: 'high-quality',
+                    filter: 'brightness(0.95) contrast(1.1) saturate(1.05)',
+                    backfaceVisibility: 'hidden',
+                    transform: 'translateZ(0)'
                   }}
+                  loading="lazy"
                 />
               </div>
               
@@ -228,7 +230,7 @@ const Gallery = () => {
               
               {/* Shine Effect */}
               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 rounded-xl"></div>
-            </div>
+              </div>
             </ScrollSection>
           ))}
         </div>

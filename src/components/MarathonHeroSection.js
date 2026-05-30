@@ -13,34 +13,38 @@ const MarathonHeroSection = () => {
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-black leading-tight mb-6">
                 <span className="block">ONE START LINE.</span>
                 <span className="block">THOUSANDS OF STORIES.</span>
-                <span className="block text-yellow-400">RUN TOGETHER.</span>
-                <span className="block text-yellow-400">RUN STRONGER.</span>
+                <span className="block text-yellow-400">WE RAN TOGETHER.</span>
+                <span className="block text-yellow-400">WE RAN STRONGER.</span>
               </h1>
             </div>
             
-            {/* Date */}
-            <div className="text-yellow-400 text-2xl md:text-3xl font-black">
+            {/* Date - Hidden as event has passed */}
+            {/* <div className="text-yellow-400 text-2xl md:text-3xl font-black">
               FEB 01, 2026
-            </div>
+            </div> */}
             
             {/* Event Details */}
             <div className="space-y-2 text-white/90">
               <div className="flex items-center gap-2">
                 <div className="w-1 h-4 bg-yellow-400"></div>
-                <span className="text-lg font-semibold">3rd Edition • Kharadi Pune, Maharashtra</span>
+                <span className="text-lg font-semibold text-green-400">✓ 3rd Edition Successfully Completed</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-1 h-4 bg-yellow-400"></div>
+                <span className="text-lg font-semibold">Kharadi Pune, Maharashtra</span>
               </div>
               <p className="text-base leading-relaxed">
-                For first runs, personal bests, and everything in between.
+                Thousands of runners made history. Thank you for being part of it.
               </p>
             </div>
             
-            {/* Register Button */}
+            {/* Gallery Button */}
             <div className="pt-4">
               <Link
-                to="/contact"
-                className="inline-block bg-transparent border-2 border-white text-white px-8 py-3 font-bold text-lg uppercase tracking-wider hover:bg-white hover:text-black transition-all duration-300 transform hover:scale-105"
+                to="/gallery"
+                className="inline-block bg-yellow-400 border-2 border-yellow-400 text-black px-8 py-3 font-bold text-lg uppercase tracking-wider hover:bg-transparent hover:text-yellow-400 transition-all duration-300 transform hover:scale-105"
               >
-                REGISTER NOW
+                VIEW GALLERY
               </Link>
             </div>
           </div>

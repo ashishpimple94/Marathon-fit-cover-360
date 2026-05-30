@@ -5,14 +5,11 @@ const Loader = () => {
   return (
     <div className="fixed inset-0 bg-gradient-to-br from-primary-50 via-white to-primary-100 flex items-center justify-center z-50">
       <div className="text-center">
-        {/* Run GIF Loader */}
+        {/* Animated Running Icon */}
         <div className="relative flex items-center justify-center">
-          <img
-            src="/images/run.gif"
-            alt="Loading..."
-            className="w-64 h-64 md:w-80 md:h-80 lg:w-96 lg:h-96 object-contain"
-          />
+          <FaRunning className="w-24 h-24 md:w-32 md:h-32 text-primary-600 animate-bounce" />
         </div>
+        <p className="mt-4 text-lg font-bold text-primary-600">Loading...</p>
       </div>
     </div>
   );
